@@ -1,0 +1,161 @@
+# MailForge core: always installed. Modules are layered on top with
+# compose.smtp.yml and compose.inbox.yml, selected by COMPOSE_FILE in .env.
+name: mailforge
+
+x-restart: &restart
+  restart: unless-stopped
+
+services:
+  mailforge-postgres:
+    <<: *restart
+    image: postgres:16-alpine
+    container_name: mailforge-postgres
+    environment:
+      POSTGRES_DB: mailforge
+      POSTGRES_USER: mailforge
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
+      DB_READER_PASSWORD: ${DB_READER_PASSWORD:?DB_READER_PASSWORD is required}
+      TZ: Europe/Istanbul
+    volumes:
+      - mailforge-postgres-data:/var/lib/postgresql/data
+      - mailforge-backups:/backups
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    networks: [internal]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mailforge -d mailforge"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  mailforge-redis:
+    <<: *restart
+    image: redis:7-alpine
+    container_name: mailforge-redis
+    command: ["redis-server", "--appendonly", "yes", "--save", "300", "10"]
+    volumes:
+      - mailforge-redis-data:/data
+    networks: [internal]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  mailforge-rspamd:
+    <<: *restart
+    image: rspamd/rspamd:latest
+    container_name: mailforge-rspamd
+    volumes:
+      - ./engine/rspamd:/etc/rspamd/local.d:ro
+      - mailforge-rspamd-data:/var/lib/rspamd
+    depends_on:
+      mailforge-redis:
+        condition: service_healthy
+    networks: [internal]
+
+  mailforge-gateway:
+    <<: *restart
+    build: ./gateway
+    container_name: mailforge-gateway
+    environment:
+      DB_URL: jdbc:postgresql://mailforge-postgres:5432/mailforge
+      DB_USERNAME: mailforge
+      DB_PASSWORD: ${DB_PASSWORD:?}
+      MAILLOG_PATH: /var/log/mail/postfix.log
+      TZ: Europe/Istanbul
+    volumes:
+      - mailforge-maillog:/var/log/mail:ro
+    depends_on:
+      mailforge-backend:
+        condition: service_healthy
+    networks: [internal]
+
+  mailforge-postfix:
+    <<: *restart
+    build: ./engine/postfix
+    container_name: mailforge-postfix
+    hostname: ${MAIL_HOSTNAME:?MAIL_HOSTNAME is required}
+    environment:
+      MAIL_HOSTNAME: ${MAIL_HOSTNAME}
+      DB_READER_PASSWORD: ${DB_READER_PASSWORD:?}
+      TZ: Europe/Istanbul
+    ports:
+      - "${SUBMISSION_PORT:-587}:587"
+    volumes:
+      - mailforge-queue:/var/spool/postfix
+      - mailforge-maillog:/var/log/mail
+      - mailforge-certs:/certs:ro
+    depends_on:
+      - mailforge-rspamd
+      - mailforge-gateway
+    networks: [internal]
+
+  mailforge-backend:
+    <<: *restart
+    build: ./backend
+    container_name: mailforge-backend
+    environment:
+      DB_URL: jdbc:postgresql://mailforge-postgres:5432/mailforge
+      DB_USERNAME: mailforge
+      DB_PASSWORD: ${DB_PASSWORD:?}
+      REDIS_HOST: mailforge-redis
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET (min 32 chars) is required}
+      SECRET_ENC_KEY: ${SECRET_ENC_KEY:?SECRET_ENC_KEY (32 chars) is required}
+      SERVICE_TOKEN: ${SERVICE_TOKEN:-}
+      MODULES: ${MODULES:?MODULES is required (smtp, inbox or smtp,inbox)}
+      MAIL_HOSTNAME: ${MAIL_HOSTNAME}
+      PANEL_BASE_URL: ${PANEL_BASE_URL:?}
+      SUPERADMIN_EMAIL: ${SUPERADMIN_EMAIL:-admin@mailforge.local}
+      SUPERADMIN_PASSWORD: ${SUPERADMIN_PASSWORD:?SUPERADMIN_PASSWORD is required}
+      WEBHOOK_ALLOW_PRIVATE: ${WEBHOOK_ALLOW_PRIVATE:-false}
+      TZ: Europe/Istanbul
+    depends_on:
+      mailforge-postgres:
+        condition: service_healthy
+      mailforge-redis:
+        condition: service_healthy
+    networks: [internal]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O- http://localhost:8080/actuator/health | grep -q UP"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 30s
+
+  mailforge-frontend:
+    <<: *restart
+    build: ./frontend
+    container_name: mailforge-frontend
+    depends_on:
+      - mailforge-backend
+    networks: [internal, proxy]
+
+  mailforge-certbot:
+    <<: *restart
+    image: certbot/dns-cloudflare:latest
+    container_name: mailforge-certbot
+    entrypoint: ["/bin/sh", "/opt/mailforge/renew.sh"]
+    environment:
+      MAIL_HOSTNAME: ${MAIL_HOSTNAME}
+      CERTBOT_EMAIL: ${CERTBOT_EMAIL:-}
+      CLOUDFLARE_API_TOKEN: ${CLOUDFLARE_API_TOKEN:-}
+    volumes:
+      - ./engine/certbot:/opt/mailforge:ro
+      - mailforge-certs:/etc/letsencrypt
+    networks: [internal]
+
+networks:
+  internal:
+    driver: bridge
+  proxy:
+    external: true
+    name: proxy
+
+volumes:
+  mailforge-postgres-data:
+  mailforge-backups:
+  mailforge-redis-data:
+  mailforge-rspamd-data:
+  mailforge-queue:
+  mailforge-maillog:
+  mailforge-certs:

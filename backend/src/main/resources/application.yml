@@ -1,0 +1,61 @@
+server:
+  port: 8080
+  forward-headers-strategy: framework
+
+spring:
+  application:
+    name: mailforge-backend
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/mailforge}
+    username: ${DB_USERNAME:mailforge}
+    password: ${DB_PASSWORD:mailforge}
+    hikari:
+      maximum-pool-size: 10
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: mailforge
+        jdbc.time_zone: UTC
+  flyway:
+    schemas: mailforge
+    default-schema: mailforge
+    create-schemas: true
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+  threads:
+    virtual:
+      enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  health:
+    redis:
+      enabled: false
+
+springdoc:
+  api-docs:
+    path: /api/public/openapi
+
+mailforge:
+  modules: ${MODULES:smtp,inbox}
+  mail-hostname: ${MAIL_HOSTNAME:mail.example.com}
+  panel-base-url: ${PANEL_BASE_URL:http://localhost:5173}
+  jwt-secret: ${JWT_SECRET:dev-only-secret-change-me-dev-only-secret}
+  jwt-ttl-minutes: ${JWT_TTL_MINUTES:480}
+  secret-enc-key: ${SECRET_ENC_KEY:dev-only-key-32-chars-0000000000}
+  service-token: ${SERVICE_TOKEN:}
+  superadmin-email: ${SUPERADMIN_EMAIL:admin@mailforge.local}
+  superadmin-password: ${SUPERADMIN_PASSWORD:}
+  webhook-allow-private: ${WEBHOOK_ALLOW_PRIVATE:false}

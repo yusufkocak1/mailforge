@@ -1,0 +1,34 @@
+#!/bin/sh
+set -eu
+
+: "${MAIL_HOSTNAME:?MAIL_HOSTNAME is required}"
+: "${DB_READER_PASSWORD:?DB_READER_PASSWORD is required}"
+export DB_HOST="${DB_HOST:-mailforge-postgres}"
+
+LE_DIR="/certs/live/$MAIL_HOSTNAME"
+TLS_DIR=/etc/dovecot/tls
+mkdir -p "$TLS_DIR"
+if [ -f "$LE_DIR/fullchain.pem" ] && [ -f "$LE_DIR/privkey.pem" ]; then
+  export TLS_CERT="$LE_DIR/fullchain.pem" TLS_KEY="$LE_DIR/privkey.pem"
+else
+  echo "mailforge: no Let's Encrypt certificate for $MAIL_HOSTNAME, using self-signed"
+  if [ ! -f "$TLS_DIR/selfsigned.pem" ]; then
+    openssl req -x509 -newkey rsa:2048 -nodes -days 825 -subj "/CN=$MAIL_HOSTNAME" \
+      -keyout "$TLS_DIR/selfsigned.key" -out "$TLS_DIR/selfsigned.pem" 2>/dev/null
+    chmod 600 "$TLS_DIR/selfsigned.key"
+  fi
+  export TLS_CERT="$TLS_DIR/selfsigned.pem" TLS_KEY="$TLS_DIR/selfsigned.key"
+fi
+
+VARS='$MAIL_HOSTNAME $TLS_CERT $TLS_KEY $DB_HOST $DB_READER_PASSWORD'
+envsubst "$VARS" < /etc/mailforge/dovecot/dovecot.conf > /etc/dovecot/dovecot.conf
+envsubst "$VARS" < /etc/mailforge/dovecot/dovecot-sql.conf.ext > /etc/dovecot/dovecot-sql.conf.ext
+chown root:dovecot /etc/dovecot/dovecot-sql.conf.ext
+chmod 640 /etc/dovecot/dovecot-sql.conf.ext
+chown vmail:vmail /var/mail
+
+(
+  while sleep 86400; do doveadm reload >/dev/null 2>&1 || true; done
+) &
+
+exec "$@"

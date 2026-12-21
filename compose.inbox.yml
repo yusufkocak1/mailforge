@@ -1,0 +1,35 @@
+# Inbox module: inbound mail on 25, mailboxes, aliases, quota and IMAP (993).
+services:
+  mailforge-postfix:
+    ports:
+      - "${SMTP_PORT:-25}:25"
+    environment:
+      INBOX_MODULE: "true"
+    depends_on:
+      - mailforge-dovecot
+
+  mailforge-gateway:
+    environment:
+      INBOX_MODULE: "true"
+
+  mailforge-dovecot:
+    restart: unless-stopped
+    build: ./engine/dovecot
+    container_name: mailforge-dovecot
+    hostname: ${MAIL_HOSTNAME}
+    environment:
+      MAIL_HOSTNAME: ${MAIL_HOSTNAME}
+      DB_READER_PASSWORD: ${DB_READER_PASSWORD:?}
+      TZ: Europe/Istanbul
+    ports:
+      - "${IMAPS_PORT:-993}:993"
+    volumes:
+      - mailforge-maildata:/var/mail
+      - mailforge-certs:/certs:ro
+    depends_on:
+      mailforge-postgres:
+        condition: service_healthy
+    networks: [internal]
+
+volumes:
+  mailforge-maildata:

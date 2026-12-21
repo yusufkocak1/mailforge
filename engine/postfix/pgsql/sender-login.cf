@@ -1,0 +1,5 @@
+hosts = $DB_HOST
+user = mail_reader
+password = $DB_READER_PASSWORD
+dbname = mailforge
+query = SELECT login FROM mailforge.mail_sender_login WHERE pattern = '%s' OR pattern = '@%d'
