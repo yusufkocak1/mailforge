@@ -49,7 +49,7 @@ class ApiFlowIntegrationTest extends IntegrationTestBase {
         assertThat(domain.at("/domain/name").asText()).isEqualTo("ornek.test");
         assertThat(domain.at("/domain/verified").asBoolean()).isFalse();
         List<String> purposes = domain.get("records").findValuesAsText("purpose");
-        assertThat(purposes).containsExactly("verification", "mx", "spf", "dkim", "dmarc");
+        assertThat(purposes).containsExactly("verification", "mx", "spf", "dkim", "dmarc", "autoconfig", "autodiscover");
 
         String selector = domain.at("/domain/dkimSelector").asText();
         assertThat(REDIS_HASH).containsKey("DKIM_SELECTORS|ornek.test");
