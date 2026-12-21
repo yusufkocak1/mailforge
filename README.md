@@ -56,6 +56,8 @@ mailforge/
 
 ## Kurulum
 
+Sunucuya Jenkins ve Portainer ile adım adım kurulum: [DEPLOYMENT.md](DEPLOYMENT.md). Kısa özet:
+
 1. `.env.example` → `.env`, sırları doldur (`DB_PASSWORD`, `DB_READER_PASSWORD`, `JWT_SECRET`,
    `SECRET_ENC_KEY`, `SUPERADMIN_PASSWORD`, `SERVICE_TOKEN`).
 2. `docker network create proxy` (NPM ile paylaşılan ağ; zaten varsa geç).

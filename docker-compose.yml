@@ -18,6 +18,7 @@ services:
       TZ: Europe/Istanbul
     volumes:
       - mailforge-postgres-data:/var/lib/postgresql/data
+      - mailforge-backups:/backups
       - ./db/init:/docker-entrypoint-initdb.d:ro
     networks: [internal]
     healthcheck:
@@ -152,6 +153,7 @@ networks:
 
 volumes:
   mailforge-postgres-data:
+  mailforge-backups:
   mailforge-redis-data:
   mailforge-rspamd-data:
   mailforge-queue:
