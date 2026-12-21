@@ -8,10 +8,15 @@ STATUS=0
 
 for module in "$@"; do
   echo "== mvn verify: $module"
+  # Host network: Testcontainers reaches the containers it starts (Postgres,
+  # Ryuk) on their published ports via localhost. From the default bridge it
+  # would go through the bridge gateway (172.17.0.1), which the host firewall
+  # drops, and the integration tests time out ("Could not connect to Ryuk").
   CID=$(docker create \
+    --network host \
     -v mailforge-maven-repo:/root/.m2 \
     -v /var/run/docker.sock:/var/run/docker.sock \
-    -e TESTCONTAINERS_HOST_OVERRIDE="${TESTCONTAINERS_HOST_OVERRIDE:-}" \
+    -e TESTCONTAINERS_HOST_OVERRIDE="${TESTCONTAINERS_HOST_OVERRIDE:-localhost}" \
     -w /app "$IMAGE" mvn -B -ntp verify) || exit 1
   docker cp "$module/." "$CID":/app || { docker rm -f "$CID" >/dev/null; exit 1; }
   docker start -a "$CID"
