@@ -18,7 +18,9 @@ backend_health() {
   docker exec mailforge-frontend wget -q -O- http://mailforge-backend:8080/actuator/health | grep -q '"UP"'
 }
 panel() {
-  docker exec mailforge-frontend wget -q -O- http://localhost/ | grep -q '<div id="app">'
+  # 127.0.0.1, not localhost: Alpine resolves localhost to ::1 first and nginx
+  # listens on IPv4 only, so busybox wget got "connection refused".
+  docker exec mailforge-frontend wget -q -O- http://127.0.0.1/ | grep -q '<div id="app">'
 }
 smtp_banner() {
   docker exec mailforge-postfix sh -c "printf 'QUIT\r\n' | nc -w 5 localhost $1" | grep -q '^220 '
