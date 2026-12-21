@@ -40,8 +40,17 @@ if [ "${TLS_CERT#"$TLS_DIR"}" != "$TLS_CERT" ]; then
   ) &
 fi
 
+# Reloads within 5 minutes when certbot issues or renews the certificate.
 (
-  while sleep 86400; do doveadm reload >/dev/null 2>&1 || true; done
+  last=$(cksum "$TLS_CERT" 2>/dev/null || true)
+  while sleep 300; do
+    now=$(cksum "$TLS_CERT" 2>/dev/null || true)
+    if [ "$now" != "$last" ]; then
+      echo "mailforge: certificate changed, reloading dovecot"
+      doveadm reload >/dev/null 2>&1 || true
+      last=$now
+    fi
+  done
 ) &
 
 exec "$@"

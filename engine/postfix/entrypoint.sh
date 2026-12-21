@@ -68,11 +68,23 @@ if [ "${TLS_CERT#"$TLS_DIR"}" != "$TLS_CERT" ]; then
   ) &
 fi
 
-# Picks up renewed certificates and rotates the log the gateway tails.
+# Reloads within 5 minutes when certbot issues or renews the certificate.
+(
+  last=$(cksum "$TLS_CERT" 2>/dev/null || true)
+  while sleep 300; do
+    now=$(cksum "$TLS_CERT" 2>/dev/null || true)
+    if [ "$now" != "$last" ]; then
+      echo "mailforge: certificate changed, reloading postfix"
+      postfix reload >/dev/null 2>&1 || true
+      last=$now
+    fi
+  done
+) &
+
+# Rotates the log the gateway tails.
 (
   while sleep 86400; do
     postfix logrotate >/dev/null 2>&1 || true
-    postfix reload >/dev/null 2>&1 || true
   done
 ) &
 
