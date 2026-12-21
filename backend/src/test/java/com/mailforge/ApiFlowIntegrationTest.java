@@ -103,6 +103,21 @@ class ApiFlowIntegrationTest extends IntegrationTestBase {
         String hash = jdbc.queryForObject("SELECT password_hash FROM mailforge.mail_mailbox WHERE address = 'info@ornek.test'", String.class);
         assertThat(hash).startsWith("$2y$");
 
+        // Client auto-configuration: public, only for verified domains, never credentials.
+        String thunderbird = mvc.perform(get("/api/public/autoconfig/thunderbird").param("emailaddress", "info@ornek.test"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        assertThat(thunderbird).contains("<hostname>mail.mailforge.test</hostname>", "<port>993</port>",
+                "<username>%EMAILADDRESS%</username>").doesNotContain("MailboxPass1");
+        mvc.perform(get("/api/public/autoconfig/thunderbird").param("emailaddress", "x@unknown.test"))
+                .andExpect(status().isNotFound());
+        String outlook = mvc.perform(post("/api/public/autoconfig/outlook").contentType(MediaType.TEXT_XML).content("""
+                <Autodiscover><Request><EMailAddress>Info@ornek.test</EMailAddress></Request></Autodiscover>
+                """)).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        assertThat(outlook).contains("<Server>mail.mailforge.test</Server>", "<LoginName>info@ornek.test</LoginName>");
+        String apple = mvc.perform(get("/api/public/autoconfig/apple").param("email", "info@ornek.test"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        assertThat(apple).contains("<string>EmailTypeIMAP</string>", "<string>mail.mailforge.test</string>");
+
         mvc.perform(auth(get("/api/overview"), owner)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.domains").value(1))
                 .andExpect(jsonPath("$.mailboxes").value(1))

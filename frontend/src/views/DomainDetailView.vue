@@ -29,7 +29,9 @@ const PURPOSE: Record<DnsRecord['purpose'], { title: string; text: string }> = {
   mx: { title: 'Gelen posta (MX)', text: 'Bu alana gelen e-postaları MailForge’a yönlendirir.' },
   spf: { title: 'SPF', text: 'Sunucumuzun bu alan adına gönderim yetkisi olduğunu bildirir. Mevcut bir SPF kaydınız varsa yenisini eklemeyin; "a:" kısmını mevcut kayda ekleyin.' },
   dkim: { title: 'DKIM', text: 'Giden e-postaların imzasını doğrulamak için açık anahtar.' },
-  dmarc: { title: 'DMARC (önerilen)', text: 'SPF ve DKIM sonuçlarına göre alıcı sunucuların ne yapacağını belirtir.' }
+  dmarc: { title: 'DMARC (önerilen)', text: 'SPF ve DKIM sonuçlarına göre alıcı sunucuların ne yapacağını belirtir.' },
+  autoconfig: { title: 'Otomatik ayar: Thunderbird', text: 'Thunderbird ve Android’deki Thunderbird/K-9, yalnızca adres ve şifreyle hesabı kendisi kurar. Cloudflare kullanıyorsanız proxy kapalı (gri bulut) olmalıdır.' },
+  autodiscover: { title: 'Otomatik ayar: Outlook', text: 'Outlook, yalnızca adres ve şifreyle hesabı kendisi kurar. Cloudflare kullanıyorsanız proxy kapalı (gri bulut) olmalıdır.' }
 }
 
 const domain = computed(() => detail.value?.domain)

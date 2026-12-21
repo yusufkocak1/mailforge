@@ -173,6 +173,11 @@ onMounted(() => {
         <div v-if="auth.isAdmin.value" class="flex justify-end gap-1">
           <UiButton size="sm" variant="ghost" @click="openMailbox(row)">Düzenle</UiButton>
           <UiButton size="sm" variant="ghost" @click="passwordForm.target = row; passwordForm.password = ''">Şifre</UiButton>
+          <a
+            class="btn btn-sm text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+            :href="`/api/public/autoconfig/apple?email=${encodeURIComponent(row.address)}`"
+            :title="`${row.address} için iPhone/iPad/Mac Mail profili: dosyayı cihazda açın, şifre kurulumda sorulur`"
+          >iPhone profili</a>
           <UiButton size="sm" variant="ghost" icon="trash" :aria-label="`${row.address} sil`" @click="removing = { kind: 'mailbox', id: row.id, label: row.address }" />
         </div>
       </template>

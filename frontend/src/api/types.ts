@@ -75,7 +75,7 @@ export interface Domain {
 }
 
 export interface DnsRecord {
-  purpose: 'verification' | 'mx' | 'spf' | 'dkim' | 'dmarc'
+  purpose: 'verification' | 'mx' | 'spf' | 'dkim' | 'dmarc' | 'autoconfig' | 'autodiscover'
   type: string
   host: string
   fqdn: string

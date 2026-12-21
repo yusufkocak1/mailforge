@@ -26,6 +26,13 @@ public final class DnsRecordBuilder {
         records.add(new DnsRecord("dmarc", "TXT", "_dmarc", "_dmarc." + name,
                 "v=DMARC1; p=quarantine; adkim=s; aspf=r; rua=mailto:postmaster@" + name, null, false,
                 domain.isDmarcOk()));
+        if (inbox) {
+            // Optional: lets Thunderbird and Outlook configure themselves from address + password.
+            records.add(new DnsRecord("autoconfig", "CNAME", "autoconfig", "autoconfig." + name, mailHostname, null,
+                    false, false));
+            records.add(new DnsRecord("autodiscover", "CNAME", "autodiscover", "autodiscover." + name, mailHostname,
+                    null, false, false));
+        }
         return records;
     }
 
