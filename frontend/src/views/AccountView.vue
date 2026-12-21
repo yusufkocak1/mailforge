@@ -68,7 +68,7 @@ async function confirmTotp(enable: boolean) {
 
   <section class="card mb-6">
     <h2 class="section-title">Tema</h2>
-    <p class="mt-1 text-sm text-gray-500">Tercihin bu tarayıcıda saklanır. Varsayılan sıcak Kiremit temasıdır; İndigo PostForge ile aynıdır.</p>
+    <p class="mt-1 text-sm text-gray-500">Tercihin bu tarayıcıda saklanır. Varsayılan sıcak Kiremit temasıdır; serin temalardan İndigo PostForge ile aynıdır.</p>
     <div class="mt-4"><ThemePicker /></div>
   </section>
 

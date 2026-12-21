@@ -36,7 +36,7 @@ const modes: { key: ModePreference; label: string; icon: string }[] = [
           <span class="min-w-0 flex-1">
             <span class="flex items-center gap-1.5 section-title">
               {{ accent.label }}
-              <span v-if="accent.warm" class="nav-badge-muted">sıcak</span>
+              <span class="nav-badge-muted">{{ accent.warm ? 'sıcak' : 'serin' }}</span>
             </span>
             <span v-if="!compact" class="block truncate text-xs text-gray-500">{{ accent.description }}</span>
           </span>

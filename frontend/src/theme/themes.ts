@@ -158,6 +158,74 @@ export const ACCENTS: Accent[] = [
     panelText: '#e0e7ff',
     panelMuted: '#a5b4fc',
     aurora: ['99 102 241', '168 85 247', '236 72 153']
+  },
+  {
+    id: 'navy',
+    label: 'Lacivert',
+    description: 'Klasik kurumsal mavi',
+    warm: false,
+    neutral: 'slate',
+    brand: {
+      50: '239 246 255', 100: '219 234 254', 200: '191 219 254', 300: '147 197 253', 400: '96 165 250',
+      500: '59 130 246', 600: '37 99 235', 700: '29 78 216', 800: '30 64 175', 900: '30 58 138', 950: '23 37 84'
+    },
+    gradient: ['#1e3a8a', '#1d4ed8', '#2563eb'],
+    gradientHover: ['#1e3070', '#1e40af', '#1d4ed8'],
+    panel: ['#0b1430', '#13235a', '#1e3a8a'],
+    panelText: '#dbeafe',
+    panelMuted: '#93c5fd',
+    aurora: ['59 130 246', '14 165 233', '99 102 241']
+  },
+  {
+    id: 'ocean',
+    label: 'Okyanus',
+    description: 'Camgöbeği ve deniz yeşili',
+    warm: false,
+    neutral: 'slate',
+    brand: {
+      50: '236 254 255', 100: '207 250 254', 200: '165 243 252', 300: '103 232 249', 400: '34 211 238',
+      500: '6 182 212', 600: '8 145 178', 700: '14 116 144', 800: '21 94 117', 900: '22 78 99', 950: '8 51 68'
+    },
+    gradient: ['#155e75', '#0e7490', '#0f766e'],
+    gradientHover: ['#164e63', '#155e75', '#115e59'],
+    panel: ['#06222b', '#0b3a4a', '#0e5a6b'],
+    panelText: '#cffafe',
+    panelMuted: '#67e8f9',
+    aurora: ['6 182 212', '20 184 166', '59 130 246']
+  },
+  {
+    id: 'forest',
+    label: 'Orman',
+    description: 'Koyu çam yeşili',
+    warm: false,
+    neutral: 'slate',
+    brand: {
+      50: '240 253 244', 100: '220 252 231', 200: '187 247 208', 300: '134 239 172', 400: '74 222 128',
+      500: '34 197 94', 600: '22 163 74', 700: '21 128 61', 800: '22 101 52', 900: '20 83 45', 950: '5 46 22'
+    },
+    gradient: ['#14532d', '#166534', '#15803d'],
+    gradientHover: ['#0f3f22', '#14532d', '#166534'],
+    panel: ['#05170d', '#0d2e1a', '#14532d'],
+    panelText: '#dcfce7',
+    panelMuted: '#86efac',
+    aurora: ['34 197 94', '20 184 166', '132 204 22']
+  },
+  {
+    id: 'graphite',
+    label: 'Grafit',
+    description: 'Renksiz, sade ve ciddi',
+    warm: false,
+    neutral: 'slate',
+    brand: {
+      50: '250 250 250', 100: '244 244 245', 200: '228 228 231', 300: '212 212 216', 400: '161 161 170',
+      500: '113 113 122', 600: '82 82 91', 700: '63 63 70', 800: '39 39 42', 900: '24 24 27', 950: '9 9 11'
+    },
+    gradient: ['#27272a', '#3f3f46', '#52525b'],
+    gradientHover: ['#18181b', '#27272a', '#3f3f46'],
+    panel: ['#09090b', '#18181b', '#27272a'],
+    panelText: '#f4f4f5',
+    panelMuted: '#a1a1aa',
+    aurora: ['161 161 170', '113 113 122', '82 82 91']
   }
 ]
 

@@ -16,6 +16,7 @@ describe('color themes', () => {
     expect(findAccent(null).id).toBe(DEFAULT_ACCENT_ID)
     expect(findAccent('nope').warm).toBe(true)
     expect(ACCENTS.filter((a) => a.warm).length).toBeGreaterThanOrEqual(4)
+    expect(ACCENTS.filter((a) => !a.warm).length).toBeGreaterThanOrEqual(4)
   })
 
   it('keeps white button text readable on every gradient stop', () => {
