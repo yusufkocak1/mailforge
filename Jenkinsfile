@@ -72,6 +72,15 @@ pipeline {
         stage('Deploy app') {
             steps {
                 sh '$COMPOSE up -d --remove-orphans mailforge-postgres mailforge-redis mailforge-backend mailforge-gateway mailforge-frontend mailforge-certbot'
+                // mail_reader needs LOGIN and its password for Postfix/Dovecot. Piped
+                // through stdin: workspace paths do not exist on the host.
+                sh '''
+                  until docker exec mailforge-postgres pg_isready -q -U mailforge -d mailforge; do sleep 2; done
+                  docker exec -i mailforge-postgres sh -c \
+                    'psql -q -v ON_ERROR_STOP=1 -U mailforge -d mailforge -v reader_password="$DB_READER_PASSWORD" -f -' \
+                    < db/ensure-reader.sql
+                  echo "ok: mail_reader role"
+                '''
             }
         }
 

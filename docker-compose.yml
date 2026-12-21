@@ -19,7 +19,6 @@ services:
     volumes:
       - mailforge-postgres-data:/var/lib/postgresql/data
       - mailforge-backups:/backups
-      - ./db/init:/docker-entrypoint-initdb.d:ro
     networks: [internal]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U mailforge -d mailforge"]
@@ -43,10 +42,9 @@ services:
 
   mailforge-rspamd:
     <<: *restart
-    image: rspamd/rspamd:latest
+    build: ./engine/rspamd
     container_name: mailforge-rspamd
     volumes:
-      - ./engine/rspamd:/etc/rspamd/local.d:ro
       - mailforge-rspamd-data:/var/lib/rspamd
     depends_on:
       mailforge-redis:
@@ -132,15 +130,13 @@ services:
 
   mailforge-certbot:
     <<: *restart
-    image: certbot/dns-cloudflare:latest
+    build: ./engine/certbot
     container_name: mailforge-certbot
-    entrypoint: ["/bin/sh", "/opt/mailforge/renew.sh"]
     environment:
       MAIL_HOSTNAME: ${MAIL_HOSTNAME}
       CERTBOT_EMAIL: ${CERTBOT_EMAIL:-}
       CLOUDFLARE_API_TOKEN: ${CLOUDFLARE_API_TOKEN:-}
     volumes:
-      - ./engine/certbot:/opt/mailforge:ro
       - mailforge-certs:/etc/letsencrypt
     networks: [internal]
 

@@ -39,7 +39,7 @@ mailforge/
 │   ├── dovecot/      # IMAP + LMTP, SQL kimlik doğrulama, kota
 │   ├── rspamd/       # spam, DKIM/ARC imzası (anahtarlar Redis'ten)
 │   └── certbot/      # Cloudflare DNS doğrulamasıyla Let's Encrypt
-├── db/init/          # mail_reader rolü
+├── db/              # mail_reader rolü (her dağıtımda ensure-reader.sql)
 ├── ci/               # Jenkins betikleri
 ├── docker-compose.yml, compose.smtp.yml, compose.inbox.yml
 └── Jenkinsfile
