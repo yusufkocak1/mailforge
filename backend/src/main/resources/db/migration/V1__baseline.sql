@@ -164,6 +164,14 @@ CREATE INDEX delivery_event_tenant_idx ON delivery_event (tenant_id, occurred_at
 CREATE INDEX delivery_event_message_idx ON delivery_event (message_id);
 CREATE INDEX delivery_event_webhook_idx ON delivery_event (webhook_next_at) WHERE webhook_state = 'PENDING';
 
+CREATE TABLE maillog_cursor (
+    id          INTEGER PRIMARY KEY,
+    file_key    VARCHAR(128) NOT NULL,
+    position    BIGINT       NOT NULL,
+    updated_at  TIMESTAMPTZ  NOT NULL DEFAULT now(),
+    CONSTRAINT maillog_cursor_single_row CHECK (id = 1)
+);
+
 CREATE TABLE audit_log (
     id           BIGSERIAL PRIMARY KEY,
     tenant_id    BIGINT REFERENCES tenant (id) ON DELETE SET NULL,
