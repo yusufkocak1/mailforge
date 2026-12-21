@@ -1,0 +1,89 @@
+compatibility_level = 3.6
+myhostname = $MAIL_HOSTNAME
+myorigin = $myhostname
+mydestination = localhost
+mynetworks = 127.0.0.0/8
+inet_interfaces = all
+inet_protocols = ipv4
+smtpd_banner = $myhostname ESMTP
+biff = no
+append_dot_mydomain = no
+readme_directory = no
+recipient_delimiter = +
+message_size_limit = 26214400
+mailbox_size_limit = 0
+disable_vrfy_command = yes
+smtpd_helo_required = yes
+maillog_file = /var/log/mail/postfix.log
+maillog_file_rotate_suffix = %Y%m%d
+alias_maps = hash:/etc/aliases
+alias_database = hash:/etc/aliases
+default_database_type = hash
+
+# TLS
+smtpd_tls_chain_files = $TLS_KEY, $TLS_CERT
+smtpd_tls_security_level = may
+smtpd_tls_auth_only = yes
+smtpd_tls_protocols = >=TLSv1.2
+smtpd_tls_mandatory_protocols = >=TLSv1.2
+smtpd_tls_loglevel = 1
+smtpd_tls_received_header = yes
+smtpd_tls_session_cache_database = btree:${data_directory}/smtpd_scache
+smtp_tls_security_level = may
+smtp_tls_loglevel = 1
+smtp_tls_CAfile = /etc/ssl/certs/ca-certificates.crt
+smtp_tls_session_cache_database = btree:${data_directory}/smtp_scache
+
+# SASL is answered by mailforge-gateway (Dovecot auth protocol).
+smtpd_sasl_type = dovecot
+smtpd_sasl_path = inet:$GATEWAY_HOST:12345
+smtpd_sasl_auth_enable = no
+smtpd_sasl_security_options = noanonymous
+smtpd_sasl_authenticated_header = no
+broken_sasl_auth_clients = yes
+
+# Rspamd: spam scoring, DKIM signing, ARC
+smtpd_milters = inet:$RSPAMD_HOST:11332
+non_smtpd_milters = $smtpd_milters
+milter_default_action = accept
+milter_protocol = 6
+milter_mail_macros = i {mail_addr} {client_addr} {client_name} {auth_authen}
+
+# Mailboxes (inbox module). Empty values keep inbound delivery off.
+virtual_mailbox_domains = $VIRTUAL_DOMAINS
+virtual_mailbox_maps = $VIRTUAL_MAILBOXES
+virtual_alias_maps = $VIRTUAL_ALIASES
+virtual_transport = lmtp:inet:$DOVECOT_HOST:24
+
+smtpd_sender_login_maps = pgsql:/etc/postfix/pgsql/sender-login.cf
+
+# Port 25 (inbound)
+postscreen_access_list = permit_mynetworks
+postscreen_dnsbl_action = enforce
+postscreen_greet_action = enforce
+postscreen_dnsbl_sites = zen.spamhaus.org*2, bl.spamcop.net
+postscreen_dnsbl_threshold = 2
+smtpd_relay_restrictions = permit_mynetworks, reject_unauth_destination
+smtpd_recipient_restrictions =
+    reject_non_fqdn_recipient,
+    reject_unknown_recipient_domain,
+    reject_unlisted_recipient,
+    permit
+smtpd_sender_restrictions = reject_non_fqdn_sender, reject_unknown_sender_domain
+smtpd_helo_restrictions = reject_invalid_helo_hostname
+smtpd_client_connection_rate_limit = 60
+smtpd_error_sleep_time = 5s
+smtpd_soft_error_limit = 5
+smtpd_hard_error_limit = 10
+
+# Ports 587/465 (authenticated submission)
+mua_client_restrictions = permit_sasl_authenticated, reject
+mua_sender_restrictions = reject_non_fqdn_sender, reject_sender_login_mismatch, permit_sasl_authenticated, reject
+mua_relay_restrictions = permit_sasl_authenticated, reject
+mua_recipient_restrictions =
+    reject_non_fqdn_recipient,
+    check_policy_service { inet:$GATEWAY_HOST:10040, timeout=10s, default_action=DEFER_IF_PERMIT },
+    permit_sasl_authenticated,
+    reject
+mua_end_of_data_restrictions =
+    check_policy_service { inet:$GATEWAY_HOST:10040, timeout=10s, default_action=DUNNO }

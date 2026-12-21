@@ -1,0 +1,11 @@
+# SMTP module: application SMTP credentials, rate limits, delivery log, webhooks.
+services:
+  mailforge-postfix:
+    ports:
+      - "${SUBMISSIONS_PORT:-465}:465"
+    environment:
+      SMTP_MODULE: "true"
+
+  mailforge-gateway:
+    environment:
+      SMTP_MODULE: "true"

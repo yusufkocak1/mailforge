@@ -1,0 +1,10 @@
+submissions inet n       -       n       -       -       smtpd
+  -o syslog_name=postfix/submissions
+  -o smtpd_tls_wrappermode=yes
+  -o smtpd_sasl_auth_enable=yes
+  -o smtpd_client_restrictions=$mua_client_restrictions
+  -o smtpd_sender_restrictions=$mua_sender_restrictions
+  -o smtpd_relay_restrictions=$mua_relay_restrictions
+  -o smtpd_recipient_restrictions=$mua_recipient_restrictions
+  -o smtpd_end_of_data_restrictions=$mua_end_of_data_restrictions
+  -o milter_macro_daemon_name=ORIGINATING

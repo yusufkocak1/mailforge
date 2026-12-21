@@ -1,0 +1,5 @@
+hosts = $DB_HOST
+user = mail_reader
+password = $DB_READER_PASSWORD
+dbname = mailforge
+query = SELECT 1 FROM mailforge.mail_mailbox WHERE address = '%s'

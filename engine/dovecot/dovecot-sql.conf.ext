@@ -1,0 +1,7 @@
+driver = pgsql
+connect = host=$DB_HOST dbname=mailforge user=mail_reader password=$DB_READER_PASSWORD
+default_pass_scheme = BLF-CRYPT
+
+password_query = SELECT address AS user, password_hash AS password FROM mailforge.mail_mailbox WHERE address = '%u'
+user_query = SELECT address AS user, '*:bytes=' || quota_bytes AS quota_rule FROM mailforge.mail_mailbox WHERE address = '%u'
+iterate_query = SELECT address AS user FROM mailforge.mail_mailbox
