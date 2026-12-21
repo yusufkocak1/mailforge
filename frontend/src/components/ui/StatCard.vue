@@ -1,20 +1,28 @@
 <script setup lang="ts">
-defineProps<{ label: string; value: string; hint?: string; tone?: 'good' | 'warning' | 'critical' | 'neutral' }>()
+import Icon from '../Icon.vue'
+
+defineProps<{ label: string; value: string; hint?: string; icon?: string; tone?: 'good' | 'warning' | 'critical' | 'neutral' }>()
 </script>
 
 <template>
-  <div class="mf-card p-5">
-    <div class="flex items-center gap-2 text-sm font-medium text-slate-500">
+  <div class="card animate-fade-up">
+    <div class="flex items-center justify-between">
+      <span class="text-[13px] font-medium text-gray-500">{{ label }}</span>
       <span
-        v-if="tone && tone !== 'neutral'"
-        class="h-2 w-2 rounded-full"
-        :class="{ 'bg-status-good': tone === 'good', 'bg-status-warning': tone === 'warning', 'bg-status-critical': tone === 'critical' }"
-        aria-hidden="true"
-      />
-      {{ label }}
+        v-if="icon"
+        class="flex h-8 w-8 items-center justify-center rounded-xl"
+        :class="{
+          'bg-emerald-500/10 text-emerald-600': tone === 'good',
+          'bg-amber-500/10 text-amber-600': tone === 'warning',
+          'bg-red-500/10 text-red-600': tone === 'critical',
+          'bg-brand-500/10 text-brand-600': !tone || tone === 'neutral'
+        }"
+      >
+        <Icon :name="icon" class="h-4 w-4" />
+      </span>
     </div>
-    <div class="mt-2 text-2xl font-semibold tracking-tight text-slate-900 tabular-nums">{{ value }}</div>
-    <div v-if="hint" class="mt-1 text-xs text-slate-500">{{ hint }}</div>
+    <div class="mt-3 text-[28px] font-bold leading-none tracking-tight text-gray-900 tabular-nums">{{ value }}</div>
+    <div v-if="hint" class="mt-2 text-xs text-gray-500">{{ hint }}</div>
     <slot />
   </div>
 </template>

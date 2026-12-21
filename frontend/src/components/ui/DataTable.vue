@@ -10,19 +10,21 @@ defineProps<{ columns: Column[]; rows: T[]; loading?: boolean }>()
 </script>
 
 <template>
-  <div class="overflow-x-auto">
-    <table class="mf-table">
-      <thead class="bg-slate-50/70">
+  <div class="table-card">
+    <table class="table">
+      <thead>
         <tr>
-          <th v-for="column in columns" :key="column.key" :class="[column.align === 'right' ? 'text-right' : '', column.class]" scope="col">
+          <th v-for="column in columns" :key="column.key" :class="[column.align === 'right' ? 'text-right' : 'text-left', column.class]" scope="col">
             {{ column.label }}
           </th>
         </tr>
       </thead>
-      <tbody class="divide-y divide-slate-100 bg-white">
-        <tr v-if="loading">
-          <td :colspan="columns.length" class="py-10 text-center text-slate-400">Yükleniyor…</td>
-        </tr>
+      <tbody>
+        <template v-if="loading">
+          <tr v-for="n in 3" :key="n">
+            <td :colspan="columns.length"><div class="skeleton h-5 w-full" /></td>
+          </tr>
+        </template>
         <template v-else>
           <tr v-for="row in rows" :key="row.id">
             <td v-for="column in columns" :key="column.key" :class="[column.align === 'right' ? 'text-right' : '', column.class]">

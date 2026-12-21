@@ -21,10 +21,10 @@ const allowed = computed(() => !props.requireText || typed.value.trim() === prop
 
 <template>
   <UiModal :title="props.title" @close="emit('cancel')">
-    <p class="text-sm leading-6 text-slate-600">{{ props.message }}</p>
+    <p class="text-sm leading-6 text-gray-600">{{ props.message }}</p>
     <div v-if="props.requireText" class="mt-4">
-      <label class="mf-label">Onaylamak için <span class="mf-mono font-semibold">{{ props.requireText }}</span> yazın</label>
-      <input v-model="typed" class="mf-input" autocomplete="off" />
+      <label class="label">Onaylamak için <span class="font-mono font-semibold text-gray-900">{{ props.requireText }}</span> yazın</label>
+      <input v-model="typed" class="input" autocomplete="off" />
     </div>
     <template #footer>
       <UiButton variant="secondary" @click="emit('cancel')">Vazgeç</UiButton>

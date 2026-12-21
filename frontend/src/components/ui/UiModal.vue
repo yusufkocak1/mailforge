@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted } from 'vue'
+import Icon from '../Icon.vue'
 
 const props = withDefaults(defineProps<{ title: string; width?: 'md' | 'lg' }>(), { width: 'md' })
 const emit = defineEmits<{ close: [] }>()
@@ -13,24 +14,16 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey))
 
 <template>
   <Teleport to="body">
-    <div class="fixed inset-0 z-40 flex items-start justify-center overflow-y-auto bg-slate-900/40 p-4 pt-[10vh] backdrop-blur-[2px]">
-      <div
-        role="dialog"
-        aria-modal="true"
-        :aria-label="props.title"
-        class="w-full rounded-xl bg-white shadow-xl ring-1 ring-slate-200"
-        :class="props.width === 'lg' ? 'max-w-2xl' : 'max-w-lg'"
-      >
-        <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-          <h2 class="text-base font-semibold text-slate-900">{{ props.title }}</h2>
-          <button class="rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600" aria-label="Kapat" @click="emit('close')">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 18L18 6M6 6l12 12" /></svg>
+    <div class="modal-backdrop" @click.self="emit('close')">
+      <div role="dialog" aria-modal="true" :aria-label="props.title" class="modal-panel" :class="props.width === 'lg' ? 'max-w-2xl' : 'max-w-lg'">
+        <div class="mb-5 flex items-start justify-between gap-4">
+          <h2 class="modal-title">{{ props.title }}</h2>
+          <button class="icon-btn -mr-2 -mt-1" aria-label="Kapat" @click="emit('close')">
+            <Icon name="close" class="h-5 w-5" />
           </button>
         </div>
-        <div class="px-5 py-5">
-          <slot />
-        </div>
-        <div v-if="$slots.footer" class="flex justify-end gap-2 rounded-b-xl border-t border-slate-100 bg-slate-50/60 px-5 py-3">
+        <slot />
+        <div v-if="$slots.footer" class="mt-6 flex justify-end gap-2">
           <slot name="footer" />
         </div>
       </div>

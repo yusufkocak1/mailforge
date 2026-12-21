@@ -38,52 +38,52 @@ onMounted(load)
   </PageHeader>
 
   <div v-if="health" class="space-y-6">
-    <section class="mf-card flex flex-wrap items-center gap-x-8 gap-y-3 p-5 text-sm">
-      <span class="font-medium text-slate-900">{{ health.mailHostname }}</span>
-      <span class="flex items-center gap-2 text-slate-600">Veritabanı <StatusBadge :tone="health.database ? 'success' : 'danger'">{{ health.database ? 'Bağlı' : 'Yok' }}</StatusBadge></span>
-      <span class="flex items-center gap-2 text-slate-600">Redis (DKIM) <StatusBadge :tone="health.redis ? 'success' : 'danger'">{{ health.redis ? 'Bağlı' : 'Yok' }}</StatusBadge></span>
-      <span class="flex items-center gap-2 text-slate-600">
+    <section class="card flex flex-wrap items-center gap-x-8 gap-y-3 p-5 text-sm">
+      <span class="font-medium text-gray-900">{{ health.mailHostname }}</span>
+      <span class="flex items-center gap-2 text-gray-600">Veritabanı <StatusBadge :tone="health.database ? 'success' : 'danger'">{{ health.database ? 'Bağlı' : 'Yok' }}</StatusBadge></span>
+      <span class="flex items-center gap-2 text-gray-600">Redis (DKIM) <StatusBadge :tone="health.redis ? 'success' : 'danger'">{{ health.redis ? 'Bağlı' : 'Yok' }}</StatusBadge></span>
+      <span class="flex items-center gap-2 text-gray-600">
         Teslim günlüğü
         <StatusBadge :tone="maillogFresh(health.maillogUpdatedAt) ? 'success' : 'warning'">{{ formatDateTime(health.maillogUpdatedAt) }}</StatusBadge>
       </span>
-      <span class="flex items-center gap-2 text-slate-600">
+      <span class="flex items-center gap-2 text-gray-600">
         Modüller
         <StatusBadge v-for="module in health.modules" :key="module" tone="info">{{ module === 'smtp' ? 'SMTP' : 'Gelen kutusu' }}</StatusBadge>
       </span>
     </section>
 
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      <StatCard label="Gönderilen (1 saat)" :value="formatNumber(health.submittedLastHour)" />
-      <StatCard label="Ertelenen (1 saat)" tone="warning" :value="formatNumber(health.deferredLastHour)" />
-      <StatCard label="Geri dönen (1 saat)" tone="critical" :value="formatNumber(health.bouncedLastHour)" />
-      <StatCard label="Bekleyen webhook" :value="formatNumber(health.pendingWebhooks)" :hint="`${health.activeTenants} / ${health.tenants} kuruluş aktif`" />
+      <StatCard label="Gönderilen (1 saat)" icon="send" :value="formatNumber(health.submittedLastHour)" />
+      <StatCard label="Ertelenen (1 saat)" tone="warning" icon="clock" :value="formatNumber(health.deferredLastHour)" />
+      <StatCard label="Geri dönen (1 saat)" tone="critical" icon="ban" :value="formatNumber(health.bouncedLastHour)" />
+      <StatCard label="Bekleyen webhook" icon="webhook" :value="formatNumber(health.pendingWebhooks)" :hint="`${health.activeTenants} / ${health.tenants} kuruluş aktif`" />
     </div>
 
-    <section class="mf-card overflow-hidden">
-      <h2 class="border-b border-slate-100 px-5 py-4 text-sm font-semibold text-slate-900">Askıdaki SMTP kimlikleri</h2>
-      <table v-if="suspended.length" class="mf-table">
-        <thead class="bg-slate-50/70"><tr><th>Kuruluş</th><th>Kimlik</th><th>Neden</th><th>Son kullanım</th></tr></thead>
-        <tbody class="divide-y divide-slate-100">
+    <section class="card-flush">
+      <h2 class="border-b border-gray-100 px-5 py-4 section-title">Askıdaki SMTP kimlikleri</h2>
+      <table v-if="suspended.length" class="table">
+        <thead><tr><th>Kuruluş</th><th>Kimlik</th><th>Neden</th><th>Son kullanım</th></tr></thead>
+        <tbody class="divide-y divide-gray-100">
           <tr v-for="item in suspended" :key="item.id">
             <td>{{ item.tenantName }}</td>
-            <td><p class="font-medium text-slate-900">{{ item.name }}</p><p class="mf-mono text-xs text-slate-500">{{ item.username }}</p></td>
+            <td><p class="font-medium text-gray-900">{{ item.name }}</p><p class="font-mono text-[13px] text-xs text-gray-500">{{ item.username }}</p></td>
             <td class="text-red-700">{{ item.reason }}</td>
-            <td class="text-slate-500">{{ formatDateTime(item.lastUsedAt) }}</td>
+            <td class="text-gray-500">{{ formatDateTime(item.lastUsedAt) }}</td>
           </tr>
         </tbody>
       </table>
       <EmptyState v-else icon="shield" title="Askıda kimlik yok" description="Yüksek geri dönme ya da ani sıçrama görülen kimlikler burada listelenir." />
     </section>
 
-    <section v-if="audit" class="mf-card overflow-hidden">
-      <h2 class="border-b border-slate-100 px-5 py-4 text-sm font-semibold text-slate-900">Son yönetim işlemleri</h2>
-      <table class="mf-table">
-        <tbody class="divide-y divide-slate-100">
+    <section v-if="audit" class="card-flush">
+      <h2 class="border-b border-gray-100 px-5 py-4 section-title">Son yönetim işlemleri</h2>
+      <table class="table">
+        <tbody class="divide-y divide-gray-100">
           <tr v-for="entry in audit.items.slice(0, 15)" :key="entry.id">
-            <td class="whitespace-nowrap text-slate-500">{{ formatDateTime(entry.createdAt) }}</td>
+            <td class="whitespace-nowrap text-gray-500">{{ formatDateTime(entry.createdAt) }}</td>
             <td>{{ entry.actor }}</td>
-            <td class="mf-mono">{{ entry.action }}</td>
-            <td class="max-w-xs truncate text-slate-500">{{ entry.detail ?? '' }}</td>
+            <td class="font-mono text-[13px]">{{ entry.action }}</td>
+            <td class="max-w-xs truncate text-gray-500">{{ entry.detail ?? '' }}</td>
           </tr>
         </tbody>
       </table>

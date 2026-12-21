@@ -8,7 +8,7 @@ import UiButton from '@/components/ui/UiButton.vue'
 import StatusBadge from '@/components/ui/StatusBadge.vue'
 import CopyField from '@/components/ui/CopyField.vue'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
-import AppIcon from '@/components/ui/AppIcon.vue'
+import Icon from '@/components/Icon.vue'
 import { useAuth } from '@/composables/useAuth'
 import { useToast } from '@/composables/useToast'
 import { formatDateTime } from '@/utils/format'
@@ -88,8 +88,8 @@ onMounted(load)
 
 <template>
   <div v-if="detail && domain">
-    <RouterLink to="/domains" class="mb-3 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-700">
-      <AppIcon name="chevron" :size="14" class="rotate-180" /> Alan adları
+    <RouterLink to="/domains" class="mb-3 inline-flex items-center gap-1.5 text-sm text-gray-500 transition hover:text-gray-900">
+      <Icon name="back" class="h-4 w-4" /> Alan adları
     </RouterLink>
     <PageHeader :title="domain.name" :description="`Son kontrol: ${formatDateTime(domain.lastCheckedAt)}`">
       <template #actions>
@@ -99,17 +99,17 @@ onMounted(load)
       </template>
     </PageHeader>
 
-    <div class="mb-6 flex items-start gap-3 rounded-lg bg-brand-50 px-4 py-3 text-sm text-brand-900 ring-1 ring-inset ring-brand-100">
-      <AppIcon name="info" :size="18" class="mt-0.5 shrink-0 text-brand-600" />
+    <div class="mb-6 flex items-start gap-3 alert-info">
+      <Icon name="info" class="h-[18px] w-[18px] mt-0.5 shrink-0 text-brand-600" />
       <p>Aşağıdaki kayıtları alan adınızın DNS yönetim paneline ekleyin. Cloudflare kullanıyorsanız MX hedefi için proxy kapalı (gri bulut) olmalıdır.</p>
     </div>
 
     <div class="space-y-4">
-      <section v-for="record in detail.records" :key="record.purpose" class="mf-card p-5">
+      <section v-for="record in detail.records" :key="record.purpose" class="card p-5">
         <div class="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 class="text-sm font-semibold text-slate-900">{{ PURPOSE[record.purpose].title }}</h2>
-            <p class="mt-0.5 max-w-2xl text-sm text-slate-500">{{ PURPOSE[record.purpose].text }}</p>
+            <h2 class="section-title">{{ PURPOSE[record.purpose].title }}</h2>
+            <p class="mt-0.5 max-w-2xl text-sm text-gray-500">{{ PURPOSE[record.purpose].text }}</p>
           </div>
           <StatusBadge :tone="record.ok ? 'success' : record.required ? 'warning' : 'neutral'">
             {{ record.ok ? 'Bulundu' : record.required ? 'Bekleniyor' : 'İsteğe bağlı' }}
@@ -117,8 +117,8 @@ onMounted(load)
         </div>
         <div class="grid gap-3 md:grid-cols-[90px_minmax(0,1fr)_minmax(0,2fr)]">
           <div>
-            <span class="mb-1 block text-xs font-medium text-slate-500">Tür</span>
-            <div class="mf-mono rounded-lg bg-slate-50 px-3 py-2 ring-1 ring-inset ring-slate-200">
+            <span class="mb-1 block text-xs font-medium text-gray-500">Tür</span>
+            <div class="copy-field px-3.5 py-2.5 font-mono text-[13px] text-gray-800">
               {{ record.type }}<template v-if="record.priority !== null"> · {{ record.priority }}</template>
             </div>
           </div>
@@ -128,18 +128,18 @@ onMounted(load)
       </section>
     </div>
 
-    <section v-if="auth.isAdmin.value" class="mf-card mt-8 divide-y divide-slate-100">
+    <section v-if="auth.isAdmin.value" class="card-flush mt-8 divide-y divide-gray-100">
       <div class="flex flex-wrap items-center justify-between gap-4 p-5">
         <div>
-          <h3 class="text-sm font-semibold text-slate-900">DKIM anahtarını yenile</h3>
-          <p class="mt-0.5 text-sm text-slate-500">Seçici: <span class="mf-mono">{{ domain.dkimSelector }}</span>. Yeni anahtar hemen kullanılmaya başlanır; yeni TXT kaydını yayımlamanız gerekir.</p>
+          <h3 class="section-title">DKIM anahtarını yenile</h3>
+          <p class="mt-0.5 text-sm text-gray-500">Seçici: <span class="font-mono text-[13px]">{{ domain.dkimSelector }}</span>. Yeni anahtar hemen kullanılmaya başlanır; yeni TXT kaydını yayımlamanız gerekir.</p>
         </div>
         <UiButton variant="secondary" @click="confirm = 'rotate'">Yenile</UiButton>
       </div>
       <div class="flex flex-wrap items-center justify-between gap-4 p-5">
         <div>
           <h3 class="text-sm font-semibold text-red-700">Alan adını sil</h3>
-          <p class="mt-0.5 text-sm text-slate-500">Önce bu alandaki posta kutularını silmelisiniz. Bu alandan gönderim hemen durur.</p>
+          <p class="mt-0.5 text-sm text-gray-500">Önce bu alandaki posta kutularını silmelisiniz. Bu alandan gönderim hemen durur.</p>
         </div>
         <UiButton variant="danger" icon="trash" @click="confirm = 'delete'">Sil</UiButton>
       </div>
@@ -157,5 +157,5 @@ onMounted(load)
       @cancel="confirm = null"
     />
   </div>
-  <div v-else class="mf-card h-64 animate-pulse bg-slate-100/60" />
+  <div v-else class="skeleton h-64 rounded-2xl" />
 </template>

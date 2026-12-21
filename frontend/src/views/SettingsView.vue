@@ -143,46 +143,46 @@ onMounted(loadMembers)
   <PageHeader title="Ayarlar" description="Ekip üyeleri, teslim bildirimleri ve değişiklik geçmişi." />
   <UiTabs v-model="tab" :tabs="tabs()" />
 
-  <section v-if="tab === 'members'" class="mf-card overflow-hidden">
-    <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-      <h2 class="text-sm font-semibold text-slate-900">Ekip üyeleri</h2>
+  <section v-if="tab === 'members'" class="card-flush">
+    <div class="flex items-center justify-between border-b border-gray-100 px-5 py-4">
+      <h2 class="section-title">Ekip üyeleri</h2>
       <UiButton v-if="auth.isAdmin.value" size="sm" icon="plus" @click="Object.assign(memberForm, { open: true, email: '', fullName: '', role: 'TENANT_USER', password: '' })">Üye ekle</UiButton>
     </div>
-    <ul class="divide-y divide-slate-100">
+    <ul class="divide-y divide-gray-100">
       <li v-for="member in members" :key="member.id" class="flex flex-wrap items-center gap-4 px-5 py-4">
         <div class="flex h-9 w-9 items-center justify-center rounded-full bg-brand-50 text-sm font-semibold text-brand-800">
           {{ member.fullName.slice(0, 1).toUpperCase() }}
         </div>
         <div class="min-w-0 flex-1">
-          <p class="truncate text-sm font-medium text-slate-900">{{ member.fullName }}</p>
-          <p class="truncate text-xs text-slate-500">{{ member.email }} · Son giriş {{ formatDateTime(member.lastLoginAt) }}</p>
+          <p class="truncate text-sm font-medium text-gray-900">{{ member.fullName }}</p>
+          <p class="truncate text-xs text-gray-500">{{ member.email }} · Son giriş {{ formatDateTime(member.lastLoginAt) }}</p>
         </div>
         <StatusBadge v-if="member.totpEnabled" tone="info">2FA</StatusBadge>
         <StatusBadge v-if="!member.active" tone="neutral">Pasif</StatusBadge>
         <template v-if="auth.isAdmin.value && member.id !== auth.user.value?.id">
-          <select :value="member.role" class="mf-input w-auto py-1.5" :aria-label="`${member.email} rolü`" @change="updateMember(member, ($event.target as HTMLSelectElement).value as UserRole, member.active)">
+          <select :value="member.role" class="input w-auto py-1.5" :aria-label="`${member.email} rolü`" @change="updateMember(member, ($event.target as HTMLSelectElement).value as UserRole, member.active)">
             <option value="TENANT_ADMIN">Yönetici</option>
             <option value="TENANT_USER">Kullanıcı</option>
           </select>
           <UiButton size="sm" variant="ghost" @click="updateMember(member, member.role, !member.active)">{{ member.active ? 'Pasifleştir' : 'Etkinleştir' }}</UiButton>
           <UiButton size="sm" variant="ghost" icon="trash" :aria-label="`${member.email} sil`" @click="removing = member" />
         </template>
-        <span v-else class="text-xs text-slate-500">{{ ROLES[member.role] }}</span>
+        <span v-else class="text-xs text-gray-500">{{ ROLES[member.role] }}</span>
       </li>
     </ul>
   </section>
 
-  <section v-else-if="tab === 'webhook' && webhook" class="mf-card space-y-6 p-6">
+  <section v-else-if="tab === 'webhook' && webhook" class="card space-y-6 p-6">
     <div>
-      <h2 class="text-sm font-semibold text-slate-900">Teslim webhook’u</h2>
-      <p class="mt-1 max-w-2xl text-sm text-slate-500">
+      <h2 class="section-title">Teslim webhook’u</h2>
+      <p class="mt-1 max-w-2xl text-sm text-gray-500">
         Her alıcı için teslim edildi, ertelendi ve geri döndü olayları bu adrese JSON olarak POST edilir. İmza:
-        <span class="mf-mono">X-MailForge-Signature = sha256=HMAC(anahtar, zaman + "." + gövde)</span>.
+        <span class="font-mono text-[13px]">X-MailForge-Signature = sha256=HMAC(anahtar, zaman + "." + gövde)</span>.
         Başarısız çağrılar artan aralıklarla 8 kez yeniden denenir.
       </p>
     </div>
     <form class="flex flex-col gap-3 sm:flex-row" @submit.prevent="saveWebhook">
-      <input v-model="webhookUrl" type="url" class="mf-input" placeholder="https://postforge.ornek.com/api/webhooks/mailforge" aria-label="Webhook adresi" />
+      <input v-model="webhookUrl" type="url" class="input" placeholder="https://postforge.ornek.com/api/webhooks/mailforge" aria-label="Webhook adresi" />
       <UiButton type="submit" :loading="saving">Kaydet</UiButton>
     </form>
     <div v-if="webhook.secret" class="space-y-3">
@@ -194,21 +194,21 @@ onMounted(loadMembers)
     </div>
   </section>
 
-  <section v-else-if="tab === 'audit' && audit" class="mf-card overflow-hidden">
-    <table class="mf-table">
-      <thead class="bg-slate-50/70">
+  <section v-else-if="tab === 'audit' && audit" class="card-flush">
+    <table class="table">
+      <thead>
         <tr><th>Zaman</th><th>Kişi</th><th>İşlem</th><th>Ayrıntı</th></tr>
       </thead>
-      <tbody class="divide-y divide-slate-100">
+      <tbody class="divide-y divide-gray-100">
         <tr v-for="entry in audit.items" :key="entry.id">
-          <td class="whitespace-nowrap text-slate-500">{{ formatDateTime(entry.createdAt) }}</td>
+          <td class="whitespace-nowrap text-gray-500">{{ formatDateTime(entry.createdAt) }}</td>
           <td>{{ entry.actor }}</td>
-          <td class="mf-mono text-slate-700">{{ entry.action }}</td>
-          <td class="max-w-sm truncate text-slate-500" :title="entry.detail ?? ''">{{ entry.detail ?? '—' }}</td>
+          <td class="font-mono text-[13px] text-gray-700">{{ entry.action }}</td>
+          <td class="max-w-sm truncate text-gray-500" :title="entry.detail ?? ''">{{ entry.detail ?? '—' }}</td>
         </tr>
       </tbody>
     </table>
-    <div class="flex justify-end gap-2 border-t border-slate-100 px-4 py-3">
+    <div class="flex justify-end gap-2 border-t border-gray-100 px-4 py-3">
       <UiButton size="sm" variant="secondary" :disabled="auditPage === 0" @click="auditPage--">Önceki</UiButton>
       <UiButton size="sm" variant="secondary" :disabled="(auditPage + 1) * 50 >= audit.total" @click="auditPage++">Sonraki</UiButton>
     </div>
@@ -216,19 +216,19 @@ onMounted(loadMembers)
 
   <UiModal v-if="memberForm.open" title="Ekip üyesi ekle" @close="memberForm.open = false">
     <form id="member-form" class="space-y-4" @submit.prevent="addMember">
-      <div><label class="mf-label" for="m-name">Ad soyad</label><input id="m-name" v-model="memberForm.fullName" class="mf-input" required /></div>
-      <div><label class="mf-label" for="m-email">E-posta</label><input id="m-email" v-model="memberForm.email" type="email" class="mf-input" required /></div>
+      <div><label class="label" for="m-name">Ad soyad</label><input id="m-name" v-model="memberForm.fullName" class="input" required /></div>
+      <div><label class="label" for="m-email">E-posta</label><input id="m-email" v-model="memberForm.email" type="email" class="input" required /></div>
       <div>
-        <label class="mf-label" for="m-role">Rol</label>
-        <select id="m-role" v-model="memberForm.role" class="mf-input">
+        <label class="label" for="m-role">Rol</label>
+        <select id="m-role" v-model="memberForm.role" class="input">
           <option value="TENANT_ADMIN">Yönetici: her şeyi değiştirebilir</option>
           <option value="TENANT_USER">Kullanıcı: yalnız görüntüler</option>
         </select>
       </div>
       <div>
-        <label class="mf-label" for="m-pass">Geçici şifre</label>
-        <input id="m-pass" v-model="memberForm.password" type="password" minlength="10" autocomplete="new-password" class="mf-input" required />
-        <p class="mf-hint">Üye ilk girişten sonra Hesabım sayfasından değiştirebilir.</p>
+        <label class="label" for="m-pass">Geçici şifre</label>
+        <input id="m-pass" v-model="memberForm.password" type="password" minlength="10" autocomplete="new-password" class="input" required />
+        <p class="hint">Üye ilk girişten sonra Hesabım sayfasından değiştirebilir.</p>
       </div>
     </form>
     <template #footer>

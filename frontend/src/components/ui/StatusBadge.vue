@@ -5,24 +5,22 @@ export type BadgeTone = 'success' | 'warning' | 'danger' | 'neutral' | 'info'
 
 const props = withDefaults(defineProps<{ tone?: BadgeTone }>(), { tone: 'neutral' })
 
+/** Same badge recipe as PostForge's StatusBadge: tinted fill, inset ring, status dot. */
 const style = computed(
   () =>
     ({
-      success: { box: 'bg-emerald-50 text-emerald-800 ring-emerald-600/20', dot: 'bg-status-good' },
-      warning: { box: 'bg-amber-50 text-amber-800 ring-amber-600/25', dot: 'bg-status-warning' },
-      danger: { box: 'bg-red-50 text-red-800 ring-red-600/20', dot: 'bg-status-critical' },
-      neutral: { box: 'bg-slate-100 text-slate-700 ring-slate-500/15', dot: 'bg-slate-400' },
-      info: { box: 'bg-brand-50 text-brand-800 ring-brand-600/20', dot: 'bg-brand-600' }
+      success: ['bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 ring-1 ring-inset ring-emerald-500/20', 'bg-status-good'],
+      warning: ['bg-amber-500/10 text-amber-700 dark:text-amber-300 ring-1 ring-inset ring-amber-500/20', 'bg-status-warning'],
+      danger: ['bg-red-500/10 text-red-600 dark:text-red-300 ring-1 ring-inset ring-red-500/20', 'bg-status-critical'],
+      neutral: ['bg-gray-500/10 text-gray-600 ring-1 ring-inset ring-gray-500/20', 'bg-gray-400'],
+      info: ['bg-brand-500/10 text-brand-700 ring-1 ring-inset ring-brand-500/20', 'bg-brand-500']
     })[props.tone]
 )
 </script>
 
 <template>
-  <span
-    class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset"
-    :class="style.box"
-  >
-    <span class="h-1.5 w-1.5 rounded-full" :class="style.dot" aria-hidden="true" />
+  <span class="badge" :class="style[0]">
+    <span class="h-1.5 w-1.5 rounded-full" :class="style[1]" aria-hidden="true" />
     <slot />
   </span>
 </template>

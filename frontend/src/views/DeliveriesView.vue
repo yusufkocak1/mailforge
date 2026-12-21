@@ -7,7 +7,7 @@ import PageHeader from '@/components/ui/PageHeader.vue'
 import UiButton from '@/components/ui/UiButton.vue'
 import StatusBadge from '@/components/ui/StatusBadge.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
-import AppIcon from '@/components/ui/AppIcon.vue'
+import Icon from '@/components/Icon.vue'
 import { useToast } from '@/composables/useToast'
 import { formatDateTime, formatNumber } from '@/utils/format'
 
@@ -93,22 +93,22 @@ onMounted(load)
 
   <div class="mb-4 flex flex-wrap gap-3">
     <div class="relative min-w-[220px] flex-1">
-      <AppIcon name="search" :size="16" class="pointer-events-none absolute left-3 top-2.5 text-slate-400" />
-      <input v-model="filters.q" class="mf-input pl-9" placeholder="Alıcı, gönderen, kuyruk no ya da Message-ID" aria-label="Ara" />
+      <Icon name="search" class="h-4 w-4 pointer-events-none absolute left-3 top-2.5 text-gray-400" />
+      <input v-model="filters.q" class="input pl-9" placeholder="Alıcı, gönderen, kuyruk no ya da Message-ID" aria-label="Ara" />
     </div>
-    <select v-model="filters.status" class="mf-input w-auto" aria-label="Durum">
+    <select v-model="filters.status" class="input w-auto" aria-label="Durum">
       <option value="">Tüm durumlar</option>
       <option v-for="(value, key) in STATUS" :key="key" :value="key">{{ value.label }}</option>
     </select>
-    <select v-model="filters.range" class="mf-input w-auto" aria-label="Zaman aralığı">
+    <select v-model="filters.range" class="input w-auto" aria-label="Zaman aralığı">
       <option v-for="range in RANGES" :key="range.key" :value="range.key">{{ range.label }}</option>
     </select>
   </div>
 
-  <div class="mf-card overflow-hidden">
+  <div class="card-flush">
     <div class="overflow-x-auto">
-      <table class="mf-table">
-        <thead class="bg-slate-50/70">
+      <table class="table">
+        <thead>
           <tr>
             <th>Zaman</th>
             <th>Alıcı</th>
@@ -117,23 +117,23 @@ onMounted(load)
             <th>Ayrıntı</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-slate-100">
+        <tbody class="divide-y divide-gray-100">
           <tr v-for="row in result?.items ?? []" :key="row.id" class="cursor-pointer" @click="selected = row">
-            <td class="whitespace-nowrap text-slate-500">{{ formatDateTime(row.occurredAt) }}</td>
-            <td class="font-medium text-slate-900">{{ row.recipient }}</td>
+            <td class="whitespace-nowrap text-gray-500">{{ formatDateTime(row.occurredAt) }}</td>
+            <td class="font-medium text-gray-900">{{ row.recipient }}</td>
             <td>
-              <div class="text-slate-700">{{ row.sender ?? '—' }}</div>
-              <div class="mf-mono text-xs text-slate-400">{{ row.login }}</div>
+              <div class="text-gray-700">{{ row.sender ?? '—' }}</div>
+              <div class="font-mono text-[13px] text-xs text-gray-400">{{ row.login }}</div>
             </td>
             <td><StatusBadge :tone="STATUS[row.status].tone">{{ STATUS[row.status].label }}</StatusBadge></td>
-            <td class="max-w-xs truncate text-slate-500" :title="row.detail ?? ''">{{ row.dsn }} {{ row.detail }}</td>
+            <td class="max-w-xs truncate text-gray-500" :title="row.detail ?? ''">{{ row.dsn }} {{ row.detail }}</td>
           </tr>
         </tbody>
       </table>
-      <div v-if="loading && !result" class="py-10 text-center text-sm text-slate-400">Yükleniyor…</div>
+      <div v-if="loading && !result" class="py-10 text-center text-sm text-gray-400">Yükleniyor…</div>
       <EmptyState v-else-if="result && result.items.length === 0" icon="list" title="Kayıt yok" description="Bu filtrelerle eşleşen teslim olayı bulunamadı." />
     </div>
-    <div v-if="result && result.total > PAGE_SIZE" class="flex items-center justify-between border-t border-slate-100 px-4 py-3 text-sm text-slate-500">
+    <div v-if="result && result.total > PAGE_SIZE" class="flex items-center justify-between border-t border-gray-100 px-4 py-3 text-sm text-gray-500">
       <span>{{ formatNumber(result.total) }} kayıttan {{ page * PAGE_SIZE + 1 }}–{{ Math.min((page + 1) * PAGE_SIZE, result.total) }}</span>
       <div class="flex gap-2">
         <UiButton size="sm" variant="secondary" :disabled="page === 0" @click="page--">Önceki</UiButton>
@@ -143,14 +143,14 @@ onMounted(load)
   </div>
 
   <Teleport to="body">
-    <div v-if="selected" class="fixed inset-0 z-40 bg-slate-900/30" @click="selected = null">
+    <div v-if="selected" class="fixed inset-0 z-40 bg-gray-900/30" @click="selected = null">
       <aside class="absolute inset-y-0 right-0 w-full max-w-md overflow-y-auto bg-white p-6 shadow-xl" @click.stop>
         <div class="mb-6 flex items-start justify-between">
           <div>
-            <h2 class="text-base font-semibold text-slate-900">{{ selected.recipient }}</h2>
-            <p class="mt-1 text-sm text-slate-500">{{ formatDateTime(selected.occurredAt) }}</p>
+            <h2 class="text-base font-semibold text-gray-900">{{ selected.recipient }}</h2>
+            <p class="mt-1 text-sm text-gray-500">{{ formatDateTime(selected.occurredAt) }}</p>
           </div>
-          <button class="rounded-md p-1 text-slate-400 hover:bg-slate-100" aria-label="Kapat" @click="selected = null"><AppIcon name="x" /></button>
+          <button class="rounded-md p-1 text-gray-400 hover:bg-gray-100" aria-label="Kapat" @click="selected = null"><Icon name="close" class="h-5 w-5" /></button>
         </div>
         <StatusBadge :tone="STATUS[selected.status].tone">{{ STATUS[selected.status].label }}</StatusBadge>
         <dl class="mt-6 space-y-4 text-sm">
@@ -163,8 +163,8 @@ onMounted(load)
             ['Karşı sunucu', selected.relay],
             ['Sunucu yanıtı', selected.detail]
           ]" :key="label as string">
-            <dt class="text-xs font-medium text-slate-500">{{ label }}</dt>
-            <dd class="mf-mono mt-1 break-all text-slate-800">{{ value ?? '—' }}</dd>
+            <dt class="text-xs font-medium text-gray-500">{{ label }}</dt>
+            <dd class="font-mono text-[13px] mt-1 break-all text-gray-800">{{ value ?? '—' }}</dd>
           </div>
         </dl>
       </aside>

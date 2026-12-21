@@ -18,7 +18,7 @@ const chips = () =>
       v-for="chip in chips()"
       :key="chip.label"
       class="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-semibold tracking-wide ring-1 ring-inset"
-      :class="chip.ok ? 'bg-emerald-50 text-emerald-800 ring-emerald-600/20' : 'bg-slate-50 text-slate-500 ring-slate-300'"
+      :class="chip.ok ? 'bg-emerald-500/10 text-emerald-700 ring-emerald-500/20 dark:text-emerald-300' : 'bg-gray-500/10 text-gray-500 ring-gray-500/20'"
       :title="chip.ok ? `${chip.label} kaydı doğru` : `${chip.label} kaydı bulunamadı`"
     >
       <span aria-hidden="true">{{ chip.ok ? '✓' : '–' }}</span>{{ chip.label }}

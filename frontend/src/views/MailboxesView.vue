@@ -153,19 +153,19 @@ onMounted(() => {
     </template>
   </PageHeader>
 
-  <p v-if="unverified.length" class="mb-6 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900 ring-1 ring-inset ring-amber-200">
+  <p v-if="unverified.length" class="mb-6 alert-warn">
     {{ unverified.map((d) => d.name).join(', ') }} henüz doğrulanmadı; bu alanlardaki kutular doğrulamadan sonra posta almaya başlar.
   </p>
 
   <UiTabs v-model="tab" :tabs="[{ key: 'mailboxes', label: `Posta kutuları (${mailboxes.length})` }, { key: 'aliases', label: `Takma adlar (${aliases.length})` }, { key: 'connect', label: 'Bağlantı' }]" />
 
-  <div v-if="tab === 'mailboxes'" class="mf-card overflow-hidden">
+  <div v-if="tab === 'mailboxes'">
     <DataTable
       :columns="[{ key: 'address', label: 'Adres' }, { key: 'displayName', label: 'Görünen ad' }, { key: 'quotaMb', label: 'Kota' }, { key: 'active', label: 'Durum' }, { key: 'actions', label: '', align: 'right' }]"
       :rows="mailboxes"
       :loading="loading"
     >
-      <template #cell-address="{ row }"><span class="font-medium text-slate-900">{{ row.address }}</span></template>
+      <template #cell-address="{ row }"><span class="font-medium text-gray-900">{{ row.address }}</span></template>
       <template #cell-displayName="{ row }">{{ row.displayName ?? '—' }}</template>
       <template #cell-quotaMb="{ row }">{{ formatQuota(row.quotaMb) }}</template>
       <template #cell-active="{ row }"><StatusBadge :tone="row.active ? 'success' : 'neutral'">{{ row.active ? 'Aktif' : 'Kapalı' }}</StatusBadge></template>
@@ -182,14 +182,14 @@ onMounted(() => {
     </DataTable>
   </div>
 
-  <div v-else-if="tab === 'aliases'" class="mf-card overflow-hidden">
+  <div v-else-if="tab === 'aliases'">
     <DataTable
       :columns="[{ key: 'source', label: 'Adres' }, { key: 'destinations', label: 'Yönlendirilen' }, { key: 'active', label: 'Durum' }, { key: 'actions', label: '', align: 'right' }]"
       :rows="aliases"
       :loading="loading"
     >
-      <template #cell-source="{ row }"><span class="font-medium text-slate-900">{{ row.source }}</span></template>
-      <template #cell-destinations="{ row }"><span class="text-slate-600">{{ row.destinations.join(', ') }}</span></template>
+      <template #cell-source="{ row }"><span class="font-medium text-gray-900">{{ row.source }}</span></template>
+      <template #cell-destinations="{ row }"><span class="text-gray-600">{{ row.destinations.join(', ') }}</span></template>
       <template #cell-active="{ row }"><StatusBadge :tone="row.active ? 'success' : 'neutral'">{{ row.active ? 'Aktif' : 'Kapalı' }}</StatusBadge></template>
       <template #cell-actions="{ row }">
         <div v-if="auth.isAdmin.value" class="flex justify-end gap-1">
@@ -203,47 +203,47 @@ onMounted(() => {
     </DataTable>
   </div>
 
-  <div v-else-if="meta" class="mf-card grid gap-6 p-6 md:grid-cols-2">
+  <div v-else-if="meta" class="card grid gap-6 p-6 md:grid-cols-2">
     <div class="space-y-3">
-      <h2 class="text-sm font-semibold text-slate-900">Gelen posta (IMAP)</h2>
+      <h2 class="section-title">Gelen posta (IMAP)</h2>
       <CopyField label="Sunucu" :value="meta.mailHostname" />
       <CopyField label="Port ve güvenlik" :value="`${meta.imapsPort} · SSL/TLS`" :mono="false" />
     </div>
     <div class="space-y-3">
-      <h2 class="text-sm font-semibold text-slate-900">Giden posta (SMTP)</h2>
+      <h2 class="section-title">Giden posta (SMTP)</h2>
       <CopyField label="Sunucu" :value="meta.mailHostname" />
       <CopyField label="Port ve güvenlik" :value="`${meta.submissionPort} · STARTTLS`" :mono="false" />
     </div>
-    <p class="text-sm text-slate-500 md:col-span-2">Kullanıcı adı tam e-posta adresidir, şifre posta kutusu şifresidir. Thunderbird, Outlook, iOS ve Android Mail bu ayarlarla çalışır.</p>
+    <p class="text-sm text-gray-500 md:col-span-2">Kullanıcı adı tam e-posta adresidir, şifre posta kutusu şifresidir. Thunderbird, Outlook, iOS ve Android Mail bu ayarlarla çalışır.</p>
   </div>
 
   <UiModal v-if="mailboxForm.open" :title="mailboxForm.editing ? mailboxForm.editing.address : 'Posta kutusu aç'" @close="mailboxForm.open = false">
     <form id="mailbox-form" class="space-y-4" @submit.prevent="saveMailbox">
       <div v-if="!mailboxForm.editing">
-        <label class="mf-label">Adres</label>
-        <div class="flex rounded-lg shadow-sm ring-1 ring-inset ring-slate-300 focus-within:ring-2 focus-within:ring-brand-600">
-          <input v-model="mailboxForm.localPart" class="min-w-0 flex-1 rounded-l-lg border-0 bg-transparent px-3 py-2 text-sm focus:ring-0" placeholder="ad.soyad" required />
-          <select v-model.number="mailboxForm.domainId" class="rounded-r-lg border-0 border-l border-slate-200 bg-slate-50 py-2 pl-3 pr-8 text-sm text-slate-600 focus:ring-0">
+        <label class="label">Adres</label>
+        <div class="flex rounded-xl border border-gray-200 bg-white shadow-xs transition focus-within:border-brand-500 focus-within:ring-4 focus-within:ring-brand-500/10">
+          <input v-model="mailboxForm.localPart" class="min-w-0 flex-1 rounded-l-xl border-0 bg-transparent px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-0" placeholder="ad.soyad" required />
+          <select v-model.number="mailboxForm.domainId" class="rounded-r-xl border-0 border-l border-gray-200 bg-gray-50 py-2.5 pl-3 pr-8 text-sm text-gray-600 focus:outline-none focus:ring-0">
             <option v-for="d in domains" :key="d.id" :value="d.id">@{{ d.name }}</option>
           </select>
         </div>
       </div>
       <div>
-        <label class="mf-label" for="mb-name">Görünen ad</label>
-        <input id="mb-name" v-model="mailboxForm.displayName" class="mf-input" />
+        <label class="label" for="mb-name">Görünen ad</label>
+        <input id="mb-name" v-model="mailboxForm.displayName" class="input" />
       </div>
       <div v-if="!mailboxForm.editing">
-        <label class="mf-label" for="mb-pass">Şifre</label>
-        <input id="mb-pass" v-model="mailboxForm.password" type="password" minlength="10" autocomplete="new-password" class="mf-input" required />
-        <p class="mf-hint">En az 10 karakter.</p>
+        <label class="label" for="mb-pass">Şifre</label>
+        <input id="mb-pass" v-model="mailboxForm.password" type="password" minlength="10" autocomplete="new-password" class="input" required />
+        <p class="hint">En az 10 karakter.</p>
       </div>
       <div>
-        <label class="mf-label" for="mb-quota">Kota (MB)</label>
-        <input id="mb-quota" v-model.number="mailboxForm.quotaMb" type="number" min="0" class="mf-input" />
-        <p class="mf-hint">0 sınırsız demektir (paketiniz izin veriyorsa).</p>
+        <label class="label" for="mb-quota">Kota (MB)</label>
+        <input id="mb-quota" v-model.number="mailboxForm.quotaMb" type="number" min="0" class="input" />
+        <p class="hint">0 sınırsız demektir (paketiniz izin veriyorsa).</p>
       </div>
-      <label v-if="mailboxForm.editing" class="flex items-center gap-2 text-sm text-slate-700">
-        <input v-model="mailboxForm.active" type="checkbox" class="rounded border-slate-300 text-brand-700 focus:ring-brand-600" /> Aktif
+      <label v-if="mailboxForm.editing" class="flex items-center gap-2 text-sm text-gray-700">
+        <input v-model="mailboxForm.active" type="checkbox" /> Aktif
       </label>
     </form>
     <template #footer>
@@ -254,9 +254,9 @@ onMounted(() => {
 
   <UiModal v-if="passwordForm.target" :title="`${passwordForm.target.address} şifresi`" @close="passwordForm.target = null">
     <form id="password-form" @submit.prevent="savePassword">
-      <label class="mf-label" for="new-pass">Yeni şifre</label>
-      <input id="new-pass" v-model="passwordForm.password" type="password" minlength="10" autocomplete="new-password" class="mf-input" required />
-      <p class="mf-hint">Açık IMAP oturumları bir sonraki girişte yeni şifreyi ister.</p>
+      <label class="label" for="new-pass">Yeni şifre</label>
+      <input id="new-pass" v-model="passwordForm.password" type="password" minlength="10" autocomplete="new-password" class="input" required />
+      <p class="hint">Açık IMAP oturumları bir sonraki girişte yeni şifreyi ister.</p>
     </form>
     <template #footer>
       <UiButton variant="secondary" @click="passwordForm.target = null">Vazgeç</UiButton>
@@ -267,21 +267,21 @@ onMounted(() => {
   <UiModal v-if="aliasForm.open" :title="aliasForm.editing ? aliasForm.editing.source : 'Takma ad ekle'" @close="aliasForm.open = false">
     <form id="alias-form" class="space-y-4" @submit.prevent="saveAlias">
       <div v-if="!aliasForm.editing">
-        <label class="mf-label">Adres</label>
-        <div class="flex rounded-lg shadow-sm ring-1 ring-inset ring-slate-300 focus-within:ring-2 focus-within:ring-brand-600">
-          <input v-model="aliasForm.localPart" class="min-w-0 flex-1 rounded-l-lg border-0 bg-transparent px-3 py-2 text-sm focus:ring-0" placeholder="satis" required />
-          <select v-model.number="aliasForm.domainId" class="rounded-r-lg border-0 border-l border-slate-200 bg-slate-50 py-2 pl-3 pr-8 text-sm text-slate-600 focus:ring-0">
+        <label class="label">Adres</label>
+        <div class="flex rounded-xl border border-gray-200 bg-white shadow-xs transition focus-within:border-brand-500 focus-within:ring-4 focus-within:ring-brand-500/10">
+          <input v-model="aliasForm.localPart" class="min-w-0 flex-1 rounded-l-xl border-0 bg-transparent px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-0" placeholder="satis" required />
+          <select v-model.number="aliasForm.domainId" class="rounded-r-xl border-0 border-l border-gray-200 bg-gray-50 py-2.5 pl-3 pr-8 text-sm text-gray-600 focus:outline-none focus:ring-0">
             <option v-for="d in domains" :key="d.id" :value="d.id">@{{ d.name }}</option>
           </select>
         </div>
       </div>
       <div>
-        <label class="mf-label" for="alias-dest">Yönlendirilecek adresler</label>
-        <textarea id="alias-dest" v-model="aliasForm.destinations" rows="4" class="mf-input" placeholder="ayse@ornek.com.tr&#10;ali@ornek.com.tr" required />
-        <p class="mf-hint">Her satıra bir adres. Dış adresler de olabilir.</p>
+        <label class="label" for="alias-dest">Yönlendirilecek adresler</label>
+        <textarea id="alias-dest" v-model="aliasForm.destinations" rows="4" class="input" placeholder="ayse@ornek.com.tr&#10;ali@ornek.com.tr" required />
+        <p class="hint">Her satıra bir adres. Dış adresler de olabilir.</p>
       </div>
-      <label class="flex items-center gap-2 text-sm text-slate-700">
-        <input v-model="aliasForm.active" type="checkbox" class="rounded border-slate-300 text-brand-700 focus:ring-brand-600" /> Aktif
+      <label class="flex items-center gap-2 text-sm text-gray-700">
+        <input v-model="aliasForm.active" type="checkbox" /> Aktif
       </label>
     </form>
     <template #footer>

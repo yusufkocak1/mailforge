@@ -70,10 +70,10 @@ onMounted(load)
     </template>
   </PageHeader>
 
-  <div class="mf-card overflow-hidden">
+  <div>
     <DataTable :columns="columns" :rows="domains" :loading="loading">
       <template #cell-name="{ row }">
-        <RouterLink :to="`/domains/${row.id}`" class="font-medium text-slate-900 hover:text-brand-700">{{ row.name }}</RouterLink>
+        <RouterLink :to="`/domains/${row.id}`" class="font-semibold text-gray-900 transition hover:text-brand-700">{{ row.name }}</RouterLink>
       </template>
       <template #cell-status="{ row }">
         <StatusBadge :tone="row.verified ? 'success' : 'warning'">{{ row.verified ? 'Doğrulandı' : 'Doğrulama bekliyor' }}</StatusBadge>
@@ -82,10 +82,10 @@ onMounted(load)
         <DnsCheckChips :domain="row" :show-mx="workspace.inboxEnabled.value" />
       </template>
       <template #cell-lastCheckedAt="{ row }">
-        <span class="text-slate-500">{{ formatDateTime(row.lastCheckedAt) }}</span>
+        <span class="text-gray-500">{{ formatDateTime(row.lastCheckedAt) }}</span>
       </template>
       <template #cell-actions="{ row }">
-        <RouterLink :to="`/domains/${row.id}`" class="text-sm font-medium text-brand-700 hover:underline">DNS kayıtları</RouterLink>
+        <RouterLink :to="`/domains/${row.id}`" class="link text-sm">DNS kayıtları</RouterLink>
       </template>
       <template #empty>
         <EmptyState icon="globe" title="Henüz alan adı yok" description="İlk alan adınızı ekleyin; DKIM anahtarı otomatik üretilir.">
@@ -97,9 +97,9 @@ onMounted(load)
 
   <UiModal v-if="showAdd" title="Alan adı ekle" @close="showAdd = false">
     <form id="add-domain" @submit.prevent="add">
-      <label class="mf-label" for="domain-name">Alan adı</label>
-      <input id="domain-name" v-model="newName" class="mf-input" placeholder="ornek.com.tr" required autofocus />
-      <p class="mf-hint">Alt alan da olabilir (ör. bildirim.ornek.com.tr). Sahipliği DNS TXT kaydıyla doğrulanır.</p>
+      <label class="label" for="domain-name">Alan adı</label>
+      <input id="domain-name" v-model="newName" class="input" placeholder="ornek.com.tr" required autofocus />
+      <p class="hint">Alt alan da olabilir (ör. bildirim.ornek.com.tr). Sahipliği DNS TXT kaydıyla doğrulanır.</p>
     </form>
     <template #footer>
       <UiButton variant="secondary" @click="showAdd = false">Vazgeç</UiButton>

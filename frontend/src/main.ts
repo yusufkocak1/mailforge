@@ -1,11 +1,13 @@
 import { createApp } from 'vue'
-import '@fontsource-variable/inter'
 import App from './App.vue'
 import { router } from './router'
 import { configureClient } from './api/client'
 import { useAuth } from './composables/useAuth'
 import { useWorkspace } from './composables/useWorkspace'
+import { useTheme } from './composables/useTheme'
 import './style.css'
+
+useTheme().init()
 
 const auth = useAuth()
 const workspace = useWorkspace()

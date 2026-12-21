@@ -13,7 +13,7 @@ defineProps<{ smtp: SmtpSettings }>()
       <CopyField label="Port" :value="`${smtp.port}`" />
       <CopyField label="Güvenlik" :value="smtp.security" />
     </div>
-    <p class="text-xs leading-5 text-slate-500">
+    <p class="text-xs leading-5 text-gray-500">
       SSL/TLS gerektiren uygulamalarda port {{ smtp.sslPort }} kullanın. PostForge’da <strong>Gönderici hesapları → MailForge</strong>
       hazır ayarını seçip kullanıcı adı ve şifreyi yapıştırmanız yeterli. Bounce bilgisi teslim webhook’u ile gelir; IMAP alanlarını boş bırakın.
     </p>

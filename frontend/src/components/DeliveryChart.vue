@@ -74,13 +74,13 @@ const tooltip = computed(() => (hovered.value === null ? null : bars.value[hover
 <template>
   <div>
     <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-      <ul class="flex flex-wrap gap-4 text-xs text-slate-600">
+      <ul class="flex flex-wrap gap-4 text-xs text-gray-600">
         <li v-for="series in SERIES" :key="series.key" class="flex items-center gap-1.5">
           <span class="h-2.5 w-2.5 rounded-sm" :style="{ background: series.color }" aria-hidden="true" />
           {{ series.label }}
         </li>
       </ul>
-      <button class="text-xs font-medium text-brand-700 hover:underline" @click="showTable = !showTable">
+      <button class="link text-xs" @click="showTable = !showTable">
         {{ showTable ? 'Grafiği göster' : 'Tablo olarak göster' }}
       </button>
     </div>
@@ -89,8 +89,8 @@ const tooltip = computed(() => (hovered.value === null ? null : bars.value[hover
       <svg :viewBox="`0 0 ${WIDTH} ${HEIGHT}`" class="h-auto w-full" role="img" aria-label="Son 7 günün teslim durumu">
         <g>
           <template v-for="tick in ticks.values" :key="tick">
-            <line :x1="PAD.left" :x2="WIDTH - PAD.right" :y1="y(tick)" :y2="y(tick)" :stroke="tick === 0 ? '#c2c2c2' : '#e7e7e7'" stroke-width="1" />
-            <text :x="PAD.left - 8" :y="y(tick)" dy="0.32em" text-anchor="end" class="fill-slate-400 text-[11px] tabular-nums">{{ formatNumber(tick) }}</text>
+            <line :x1="PAD.left" :x2="WIDTH - PAD.right" :y1="y(tick)" :y2="y(tick)" :stroke="tick === 0 ? 'rgb(var(--gray-300))' : 'rgb(var(--gray-200))'" stroke-width="1" />
+            <text :x="PAD.left - 8" :y="y(tick)" dy="0.32em" text-anchor="end" class="fill-gray-400 text-[11px] tabular-nums">{{ formatNumber(tick) }}</text>
           </template>
         </g>
         <g v-for="bar in bars" :key="bar.day.day">
@@ -101,7 +101,7 @@ const tooltip = computed(() => (hovered.value === null ? null : bars.value[hover
             :fill="segment.color"
             :opacity="hovered === null || hovered === bar.index ? 1 : 0.45"
           />
-          <text :x="bar.x + barWidth / 2" :y="HEIGHT - 8" text-anchor="middle" class="fill-slate-500 text-[11px]">{{ formatDay(bar.day.day) }}</text>
+          <text :x="bar.x + barWidth / 2" :y="HEIGHT - 8" text-anchor="middle" class="fill-gray-500 text-[11px]">{{ formatDay(bar.day.day) }}</text>
           <rect
             :x="PAD.left + bar.index * slot"
             :y="PAD.top"
@@ -115,18 +115,18 @@ const tooltip = computed(() => (hovered.value === null ? null : bars.value[hover
       </svg>
       <div
         v-if="tooltip"
-        class="pointer-events-none absolute top-2 z-10 w-44 rounded-lg bg-white p-3 text-xs shadow-lg ring-1 ring-slate-200"
+        class="pointer-events-none absolute top-2 z-10 w-44 rounded-xl border border-gray-200/80 bg-white p-3 text-xs shadow-lg"
         :style="{ left: `min(calc(${((tooltip.x + barWidth / 2) / WIDTH) * 100}% + 12px), calc(100% - 11rem))` }"
       >
-        <p class="mb-1.5 font-semibold text-slate-900">{{ formatDay(tooltip.day.day) }}</p>
-        <p v-for="series in SERIES" :key="series.key" class="flex items-center justify-between gap-2 py-0.5 text-slate-600">
+        <p class="mb-1.5 font-semibold text-gray-900">{{ formatDay(tooltip.day.day) }}</p>
+        <p v-for="series in SERIES" :key="series.key" class="flex items-center justify-between gap-2 py-0.5 text-gray-600">
           <span class="flex items-center gap-1.5"><span class="h-2 w-2 rounded-sm" :style="{ background: series.color }" />{{ series.label }}</span>
-          <span class="font-medium tabular-nums text-slate-900">{{ formatNumber(tooltip.day[series.key]) }}</span>
+          <span class="font-medium tabular-nums text-gray-900">{{ formatNumber(tooltip.day[series.key]) }}</span>
         </p>
       </div>
     </div>
 
-    <table v-else class="mf-table">
+    <table v-else class="table">
       <thead>
         <tr>
           <th>Gün</th>

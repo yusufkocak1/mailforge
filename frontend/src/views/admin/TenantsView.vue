@@ -9,7 +9,7 @@ import UiModal from '@/components/ui/UiModal.vue'
 import DataTable from '@/components/ui/DataTable.vue'
 import StatusBadge from '@/components/ui/StatusBadge.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
-import AppIcon from '@/components/ui/AppIcon.vue'
+import Icon from '@/components/Icon.vue'
 import { useMeta } from '@/composables/useMeta'
 import { useWorkspace } from '@/composables/useWorkspace'
 import { useToast } from '@/composables/useToast'
@@ -123,19 +123,19 @@ onMounted(() => {
   </PageHeader>
 
   <div class="relative mb-4 max-w-sm">
-    <AppIcon name="search" :size="16" class="pointer-events-none absolute left-3 top-2.5 text-slate-400" />
-    <input v-model="search" class="mf-input pl-9" placeholder="Ad, kısa ad ya da e-posta" aria-label="Kuruluş ara" />
+    <Icon name="search" class="h-4 w-4 pointer-events-none absolute left-3 top-2.5 text-gray-400" />
+    <input v-model="search" class="input pl-9" placeholder="Ad, kısa ad ya da e-posta" aria-label="Kuruluş ara" />
   </div>
 
-  <div class="mf-card overflow-hidden">
+  <div>
     <DataTable
       :columns="[{ key: 'name', label: 'Kuruluş' }, { key: 'modules', label: 'Modüller' }, { key: 'limits', label: 'Limitler' }, { key: 'status', label: 'Durum' }, { key: 'actions', label: '', align: 'right' }]"
       :rows="filtered"
       :loading="loading"
     >
       <template #cell-name="{ row }">
-        <p class="font-medium text-slate-900">{{ row.name }}</p>
-        <p class="text-xs text-slate-500">{{ row.ownerEmail ?? row.slug }}<template v-if="row.externalSource"> · {{ row.externalSource }} #{{ row.externalOrgId }}</template></p>
+        <p class="font-medium text-gray-900">{{ row.name }}</p>
+        <p class="text-xs text-gray-500">{{ row.ownerEmail ?? row.slug }}<template v-if="row.externalSource"> · {{ row.externalSource }} #{{ row.externalOrgId }}</template></p>
       </template>
       <template #cell-modules="{ row }">
         <div class="flex gap-1">
@@ -144,7 +144,7 @@ onMounted(() => {
         </div>
       </template>
       <template #cell-limits="{ row }">
-        <p class="text-xs text-slate-600">Günlük {{ row.dailySendLimit > 0 ? formatNumber(row.dailySendLimit) : 'sınırsız' }} · Depolama {{ row.storageQuotaMb > 0 ? formatQuota(row.storageQuotaMb) : 'sınırsız' }}</p>
+        <p class="text-xs text-gray-600">Günlük {{ row.dailySendLimit > 0 ? formatNumber(row.dailySendLimit) : 'sınırsız' }} · Depolama {{ row.storageQuotaMb > 0 ? formatQuota(row.storageQuotaMb) : 'sınırsız' }}</p>
       </template>
       <template #cell-status="{ row }">
         <StatusBadge :tone="row.status === 'ACTIVE' ? 'success' : 'danger'">{{ row.status === 'ACTIVE' ? 'Aktif' : 'Askıda' }}</StatusBadge>
@@ -165,35 +165,35 @@ onMounted(() => {
   <UiModal v-if="form.open" :title="form.editing ? form.editing.name : 'Kuruluş oluştur'" width="lg" @close="form.open = false">
     <form id="tenant-form" class="space-y-5" @submit.prevent="save">
       <div class="grid gap-4 sm:grid-cols-2">
-        <div><label class="mf-label" for="t-name">Ad</label><input id="t-name" v-model="form.tenant.name" class="mf-input" required /></div>
-        <div><label class="mf-label" for="t-owner">Sahip e-postası</label><input id="t-owner" v-model="form.tenant.ownerEmail" type="email" class="mf-input" /></div>
+        <div><label class="label" for="t-name">Ad</label><input id="t-name" v-model="form.tenant.name" class="input" required /></div>
+        <div><label class="label" for="t-owner">Sahip e-postası</label><input id="t-owner" v-model="form.tenant.ownerEmail" type="email" class="input" /></div>
       </div>
       <fieldset>
-        <legend class="mf-label">Modüller</legend>
+        <legend class="label">Modüller</legend>
         <div class="grid gap-2 sm:grid-cols-2">
-          <label class="flex items-start gap-3 rounded-lg p-3 ring-1 ring-inset ring-slate-200" :class="!installed('smtp') ? 'opacity-50' : ''">
-            <input v-model="form.tenant.smtpEnabled" type="checkbox" :disabled="!installed('smtp')" class="mt-0.5 rounded border-slate-300 text-brand-700 focus:ring-brand-600" />
-            <span><span class="block text-sm font-medium text-slate-900">SMTP gönderimi</span><span class="text-xs text-slate-500">Uygulama kimlikleri, limitler, gönderim kaydı{{ installed('smtp') ? '' : ' (sunucuda kurulu değil)' }}</span></span>
+          <label class="flex items-start gap-3 rounded-xl border border-gray-200 p-3" :class="!installed('smtp') ? 'opacity-50' : ''">
+            <input v-model="form.tenant.smtpEnabled" type="checkbox" :disabled="!installed('smtp')" class="mt-0.5" />
+            <span><span class="block text-sm font-medium text-gray-900">SMTP gönderimi</span><span class="text-xs text-gray-500">Uygulama kimlikleri, limitler, gönderim kaydı{{ installed('smtp') ? '' : ' (sunucuda kurulu değil)' }}</span></span>
           </label>
-          <label class="flex items-start gap-3 rounded-lg p-3 ring-1 ring-inset ring-slate-200" :class="!installed('inbox') ? 'opacity-50' : ''">
-            <input v-model="form.tenant.inboxEnabled" type="checkbox" :disabled="!installed('inbox')" class="mt-0.5 rounded border-slate-300 text-brand-700 focus:ring-brand-600" />
-            <span><span class="block text-sm font-medium text-slate-900">Gelen kutusu</span><span class="text-xs text-slate-500">Posta kutuları, takma adlar, IMAP{{ installed('inbox') ? '' : ' (sunucuda kurulu değil)' }}</span></span>
+          <label class="flex items-start gap-3 rounded-xl border border-gray-200 p-3" :class="!installed('inbox') ? 'opacity-50' : ''">
+            <input v-model="form.tenant.inboxEnabled" type="checkbox" :disabled="!installed('inbox')" class="mt-0.5" />
+            <span><span class="block text-sm font-medium text-gray-900">Gelen kutusu</span><span class="text-xs text-gray-500">Posta kutuları, takma adlar, IMAP{{ installed('inbox') ? '' : ' (sunucuda kurulu değil)' }}</span></span>
           </label>
         </div>
       </fieldset>
       <div class="grid gap-4 sm:grid-cols-4">
-        <div><label class="mf-label" for="t-daily">Günlük gönderim</label><input id="t-daily" v-model.number="form.tenant.dailySendLimit" type="number" min="0" class="mf-input" /></div>
-        <div><label class="mf-label" for="t-storage">Depolama (MB)</label><input id="t-storage" v-model.number="form.tenant.storageQuotaMb" type="number" min="0" class="mf-input" /></div>
-        <div><label class="mf-label" for="t-domains">Alan adı</label><input id="t-domains" v-model.number="form.tenant.maxDomains" type="number" min="0" class="mf-input" /></div>
-        <div><label class="mf-label" for="t-boxes">Posta kutusu</label><input id="t-boxes" v-model.number="form.tenant.maxMailboxes" type="number" min="0" class="mf-input" /></div>
-        <p class="mf-hint -mt-2 sm:col-span-4">0 sınırsız demektir.</p>
+        <div><label class="label" for="t-daily">Günlük gönderim</label><input id="t-daily" v-model.number="form.tenant.dailySendLimit" type="number" min="0" class="input" /></div>
+        <div><label class="label" for="t-storage">Depolama (MB)</label><input id="t-storage" v-model.number="form.tenant.storageQuotaMb" type="number" min="0" class="input" /></div>
+        <div><label class="label" for="t-domains">Alan adı</label><input id="t-domains" v-model.number="form.tenant.maxDomains" type="number" min="0" class="input" /></div>
+        <div><label class="label" for="t-boxes">Posta kutusu</label><input id="t-boxes" v-model.number="form.tenant.maxMailboxes" type="number" min="0" class="input" /></div>
+        <p class="hint -mt-2 sm:col-span-4">0 sınırsız demektir.</p>
       </div>
-      <div v-if="!form.editing" class="rounded-lg bg-slate-50 p-4 ring-1 ring-inset ring-slate-200">
-        <p class="mb-3 text-sm font-medium text-slate-900">İlk yönetici (isteğe bağlı)</p>
+      <div v-if="!form.editing" class="rounded-2xl border border-gray-200/80 bg-gray-50 p-4">
+        <p class="mb-3 text-sm font-medium text-gray-900">İlk yönetici (isteğe bağlı)</p>
         <div class="grid gap-4 sm:grid-cols-3">
-          <input v-model="form.adminName" class="mf-input" placeholder="Ad soyad" aria-label="Yönetici adı" />
-          <input v-model="form.adminEmail" type="email" class="mf-input" placeholder="E-posta" aria-label="Yönetici e-postası" />
-          <input v-model="form.adminPassword" type="password" minlength="10" autocomplete="new-password" class="mf-input" placeholder="Geçici şifre" aria-label="Yönetici şifresi" />
+          <input v-model="form.adminName" class="input" placeholder="Ad soyad" aria-label="Yönetici adı" />
+          <input v-model="form.adminEmail" type="email" class="input" placeholder="E-posta" aria-label="Yönetici e-postası" />
+          <input v-model="form.adminPassword" type="password" minlength="10" autocomplete="new-password" class="input" placeholder="Geçici şifre" aria-label="Yönetici şifresi" />
         </div>
       </div>
     </form>
@@ -204,12 +204,12 @@ onMounted(() => {
   </UiModal>
 
   <UiModal v-if="suspending" :title="suspending.status === 'ACTIVE' ? `${suspending.name} askıya alınsın mı?` : `${suspending.name} etkinleştirilsin mi?`" @close="suspending = null">
-    <p class="text-sm text-slate-600">
+    <p class="text-sm text-gray-600">
       {{ suspending.status === 'ACTIVE' ? 'Kuruluşun tüm gönderimi, gelen postası ve panel girişi durur.' : 'Kuruluş yeniden gönderebilir ve posta alabilir.' }}
     </p>
     <div v-if="suspending.status === 'ACTIVE'" class="mt-4">
-      <label class="mf-label" for="reason">Neden</label>
-      <input id="reason" v-model="suspendReason" class="mf-input" placeholder="Ödeme gecikti, kötüye kullanım…" />
+      <label class="label" for="reason">Neden</label>
+      <input id="reason" v-model="suspendReason" class="input" placeholder="Ödeme gecikti, kötüye kullanım…" />
     </div>
     <template #footer>
       <UiButton variant="secondary" @click="suspending = null">Vazgeç</UiButton>
