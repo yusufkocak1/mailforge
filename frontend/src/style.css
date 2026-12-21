@@ -1,3 +1,45 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  html {
+    font-feature-settings: 'cv11', 'ss01';
+  }
+  :focus-visible {
+    @apply outline-none ring-2 ring-brand-500 ring-offset-2;
+  }
+}
+
+@layer components {
+  .mf-card {
+    @apply rounded-xl bg-white shadow-card ring-1 ring-slate-200/80;
+  }
+  .mf-label {
+    @apply mb-1.5 block text-sm font-medium text-slate-700;
+  }
+  .mf-input {
+    @apply block w-full rounded-lg border-0 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm ring-1 ring-inset ring-slate-300 placeholder:text-slate-400 focus:ring-2 focus:ring-inset focus:ring-brand-600 disabled:bg-slate-50 disabled:text-slate-500;
+  }
+  .mf-hint {
+    @apply mt-1.5 text-xs text-slate-500;
+  }
+  .mf-error {
+    @apply mt-1.5 text-xs text-red-600;
+  }
+  .mf-table {
+    @apply min-w-full divide-y divide-slate-200 text-sm;
+  }
+  .mf-table thead th {
+    @apply whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500;
+  }
+  .mf-table tbody td {
+    @apply px-4 py-3 align-middle text-slate-700;
+  }
+  .mf-table tbody tr {
+    @apply transition-colors hover:bg-slate-50/70;
+  }
+  .mf-mono {
+    @apply font-mono text-[13px];
+  }
+}
