@@ -34,10 +34,15 @@ public class JndiDnsResolver implements DnsResolver {
         return hosts;
     }
 
-    /** TXT records come back as one or more quoted chunks: "v=DKIM1; k=rsa; " "p=MIIB...". */
+    /**
+     * Joins the character-strings of a TXT record as JNDI renders them: separated by
+     * spaces, and quoted only when a chunk contains a space, quote or backslash. A long
+     * DKIM key therefore arrives as {@code "v=DKIM1; k=rsa; p=MIIB..." Qx7...}: the
+     * unquoted chunks belong to the value too.
+     */
     static String joinTxtChunks(String raw) {
         String trimmed = raw.trim();
-        if (!trimmed.startsWith("\"")) {
+        if (trimmed.indexOf('"') < 0) {
             return trimmed;
         }
         StringBuilder sb = new StringBuilder();
@@ -46,9 +51,9 @@ public class JndiDnsResolver implements DnsResolver {
             char c = trimmed.charAt(i);
             if (c == '"') {
                 inQuotes = !inQuotes;
-            } else if (c == '\\' && i + 1 < trimmed.length()) {
+            } else if (inQuotes && c == '\\' && i + 1 < trimmed.length()) {
                 sb.append(trimmed.charAt(++i));
-            } else if (inQuotes) {
+            } else if (inQuotes || !Character.isWhitespace(c)) {
                 sb.append(c);
             }
         }

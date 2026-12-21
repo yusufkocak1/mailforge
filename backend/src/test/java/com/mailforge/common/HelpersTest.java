@@ -58,6 +58,9 @@ class HelpersTest {
     void joinsTxtChunks() {
         assertThat(JndiDnsResolverAccess.join("\"v=DKIM1; k=rsa; \" \"p=ABC\"")).isEqualTo("v=DKIM1; k=rsa; p=ABC");
         assertThat(JndiDnsResolverAccess.join("v=spf1 -all")).isEqualTo("v=spf1 -all");
+        // JNDI quotes only chunks with spaces; a long DKIM key's later chunks come unquoted.
+        assertThat(JndiDnsResolverAccess.join("\"v=DKIM1; k=rsa; p=AB\" CD EF")).isEqualTo("v=DKIM1; k=rsa; p=ABCDEF");
+        assertThat(JndiDnsResolverAccess.join("AB \"C D\"")).isEqualTo("ABC D");
     }
 
     @Test
