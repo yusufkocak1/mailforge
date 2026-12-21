@@ -66,7 +66,9 @@ pipeline {
         // Images are built before anything is restarted: a build error leaves
         // the running containers untouched.
         stage('Build images') {
-            steps { sh '$COMPOSE build --pull' }
+            // --pull picks up base image security fixes; if Docker Hub refuses
+            // (anonymous rate limit, outage) the cached base images are used.
+            steps { sh '$COMPOSE build --pull || { echo "pull failed, building from cached base images"; $COMPOSE build; }' }
         }
 
         stage('Deploy app') {
