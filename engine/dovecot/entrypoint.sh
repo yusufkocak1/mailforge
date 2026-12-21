@@ -27,6 +27,19 @@ chown root:dovecot /etc/dovecot/dovecot-sql.conf.ext
 chmod 640 /etc/dovecot/dovecot-sql.conf.ext
 chown vmail:vmail /var/mail
 
+# First start can race the certbot container: if it ran on the self-signed
+# certificate, restart (restart policy brings it back) once Let's Encrypt's appears.
+if [ "${TLS_CERT#"$TLS_DIR"}" != "$TLS_CERT" ]; then
+  (
+    while sleep 300; do
+      if [ -f "$LE_DIR/fullchain.pem" ] && [ -f "$LE_DIR/privkey.pem" ]; then
+        echo "mailforge: Let's Encrypt certificate found, restarting to use it"
+        kill 1
+      fi
+    done
+  ) &
+fi
+
 (
   while sleep 86400; do doveadm reload >/dev/null 2>&1 || true; done
 ) &

@@ -55,6 +55,19 @@ postfix check
 touch /var/log/mail/postfix.log
 tail -n0 -F /var/log/mail/postfix.log &
 
+# First start can race the certbot container: if it ran on the self-signed
+# certificate, restart (restart policy brings it back) once Let's Encrypt's appears.
+if [ "${TLS_CERT#"$TLS_DIR"}" != "$TLS_CERT" ]; then
+  (
+    while sleep 300; do
+      if [ -f "$LE_DIR/fullchain.pem" ] && [ -f "$LE_DIR/privkey.pem" ]; then
+        echo "mailforge: Let's Encrypt certificate found, restarting to use it"
+        kill 1
+      fi
+    done
+  ) &
+fi
+
 # Picks up renewed certificates and rotates the log the gateway tails.
 (
   while sleep 86400; do
